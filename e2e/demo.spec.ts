@@ -23,7 +23,9 @@ test("result shows immediately, replay plays, then shows a verified case file", 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("disposition")).toHaveText(EXPECTED.funnel, { timeout: 15_000 });
-  await expect(page.getByTestId("headline-stats")).toContainText("claims");
+  await expect(page.getByTestId("note")).toContainText("pattern matching");
+  await expect(page.getByTestId("walkthrough").locator("li")).toHaveCount(5);
+  await expect(page.getByTestId("decisions")).toBeVisible();
   await page.getByTestId("play").click();
   await expect(page.locator('[data-kind="call"]').first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("pending")).toBeVisible();

@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { RunRecord } from "@/agent/run";
 import type { SystemId } from "@/bank/types";
 import { scenarios } from "@/bank/world";
@@ -12,20 +12,12 @@ import CaseFileView from "./CaseFileView";
 import ClaimDrawer from "./ClaimDrawer";
 import Checks from "./Checks";
 import ManualVsAgent from "./ManualVsAgent";
+import { Decisions, FirstMonth, Note, Walkthrough } from "./Story";
 
 type Tab = "casefile" | "checks" | "manual";
 const SPEEDS = [1, 3, 8];
 const REPO = "https://github.com/joykhera/aml-investigation-agent";
 
-const MESS = [
-  "Alert has no customer ID",
-  "Namesakes in KYC and news",
-  "Paginated transactions",
-  "Look-alike company names",
-  "Legacy SAR system with its own ID",
-  "Prompt injection in a news article",
-  "A system that goes down",
-];
 
 export const modelName = (m: string) =>
   m.replace(/^ag\//, "").replace(/-n$/, "").replace(/^gemini-/, "Gemini ").replace(/^claude-/, "Claude ").replace(/-flash/, " Flash").replace(/-high$/, "");
@@ -141,42 +133,23 @@ export default function App() {
     <div className="min-h-screen">
       <header className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-4">
         <div className="flex items-center gap-3 text-[12.5px] text-ink-3">
-          <span className="font-mono">AML Investigation Agent</span>
+          <span className="font-mono">AML investigation agent, built for Arva AI</span>
           <button onClick={toggle} className="ml-auto rounded-full border border-line px-3 py-1 hover:bg-panel-2" aria-label="Toggle dark mode">
             {theme === "dark" ? "Light" : "Dark"}
           </button>
         </div>
-        <h1 className="font-serif text-[30px] sm:text-[42px] leading-[1.08] font-semibold mt-5 max-w-[920px] tracking-tight">
-          AML investigators spend hours pulling evidence from systems that don&apos;t talk. This agent does it in minutes and
-          shows its work.
-        </h1>
-        <p className="text-[14px] text-ink-2 mt-3">
-          Built for Arva AI by <span className="font-semibold text-ink">Joy Khera</span>, who works on the support side of an AML case management
-          platform at Deloitte and is a co-founder of FundFlow.{" "}
-          <a className="underline underline-offset-4" href="https://www.linkedin.com/in/joy-khera">LinkedIn</a>
-        </p>
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="headline-stats">
-          <Big
-            n={<>3 hrs <span className="text-ink-3">→</span> {run ? fmtDuration(run.duration_ms) : "…"}</>}
-            title="The bottleneck is gathering"
-            label="Most of a case is collecting evidence, not deciding. The agent does the collecting; a human still decides."
-          />
-          <Big
-            n="6 systems"
-            title="Real bank data is messy"
-            label="No shared IDs, namesakes, legacy SAR numbers, an injected instruction. The test bank is built from those failure modes."
-          />
-          <Big
-            n={verification ? <>{verification.passed}/{verification.claims.length} <span className="text-[0.6em] font-sans font-medium">claims</span></> : "…"}
-            title="Regulators need a trail"
-            label="Code, not the model, checks every claim against the record it came from."
-            tone="pass"
-          />
+        <div className="mt-8 sm:mt-12">
+          <Note />
         </div>
+        <Walkthrough />
       </header>
 
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-16">
-        <div className="text-[11.5px] uppercase tracking-[0.08em] font-semibold text-ink-3 mb-2">Pick a case</div>
+        <h2 className="font-serif text-[26px] font-semibold mt-12" id="demo">Run it yourself</h2>
+        <p className="text-[14.5px] text-ink-2 mt-1 mb-5 max-w-[720px]">
+          Four synthetic alerts. Each is a real recorded run of a model calling the six mock systems. Click any claim in the case file to see the
+          record it came from.
+        </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Cases">
           {scenarios.map((s) => {
             const sel = s.id === scenarioId;
@@ -339,21 +312,11 @@ export default function App() {
           </section>
         </div>
 
-        <section className="mt-8 rounded-xl border border-line bg-panel px-4 py-4">
-          <div className="text-[11.5px] uppercase tracking-[0.08em] font-semibold text-ink-3">The synthetic bank is messy on purpose</div>
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
-            {MESS.map((m) => (
-              <span key={m} className="text-[12.5px] rounded-full border border-line bg-panel-2 px-2.5 py-1">{m}</span>
-            ))}
-          </div>
-          <p className="text-[12.5px] text-ink-3 mt-3">
-            Real recorded model runs. Invented customers and data. Pass/fail checks committed before any run. Manual time is an estimate.{" "}
-            <a className="underline underline-offset-4" href={REPO}>Code on GitHub</a>
-          </p>
-        </section>
+        <Decisions />
+        <FirstMonth />
       </main>
 
-      <footer className="border-t border-line">
+      <footer className="border-t border-line mt-16">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 text-[13px] text-ink-2 flex flex-wrap gap-x-6 gap-y-2">
           <span>Built by <span className="font-semibold text-ink">Joy Khera</span> for Arva AI. Not affiliated with or endorsed by Arva.</span>
           <a className="underline underline-offset-4" href="https://www.linkedin.com/in/joy-khera">LinkedIn</a>
@@ -368,12 +331,3 @@ export default function App() {
   );
 }
 
-function Big({ n, title, label, tone }: { n: ReactNode; title: string; label: string; tone?: "pass" }) {
-  return (
-    <div className={cx("rounded-xl border px-4 py-3.5", tone === "pass" ? "border-pass/40 bg-pass-bg" : "border-line bg-panel")}>
-      <div className={cx("font-serif text-[30px] font-semibold leading-none", tone === "pass" && "text-pass")}>{n}</div>
-      <div className="text-[13.5px] font-semibold mt-2">{title}</div>
-      <div className="text-[12.5px] text-ink-2 mt-0.5 leading-snug">{label}</div>
-    </div>
-  );
-}

@@ -53,3 +53,7 @@ LLM_BASE_URL=... LLM_API_KEY=... LLM_MODEL=... pnpm record funnel --runs 1   # o
 - The verifier checks traceability and arithmetic. It cannot judge whether reasoning is sound; the evaluation and a human reviewer do that.
 - The "about 3 hours" manual figure is an estimate from an AML project, not a measurement.
 - `src/bank/world.ts` is frozen: transaction IDs are generated in order, so editing it would invalidate recorded runs.
+
+## Optional walkthrough video
+
+Set `NEXT_PUBLIC_LOOM_ID` (the ID from a Loom share link) at build time to embed a video under the opening note.
