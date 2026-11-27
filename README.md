@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AML Investigation Agent
 
-## Getting Started
+An AI agent that works a bank transaction-monitoring alert across six systems that do not share identifiers, and writes a case file
+where every claim can be checked. Code, not the model, verifies each claim against the records the agent actually retrieved.
 
-First, run the development server:
+**Live demo:** see the link in the repo description. The page replays real recorded agent runs. The verifier and evaluation run in your browser.
+
+Built by [Joy Khera](https://www.linkedin.com/in/joy-khera) for Arva AI. Not affiliated with or endorsed by Arva. All data is synthetic.
+
+## Why this exists
+
+In bank AML work, the evidence for one alert lives in separate platforms: customer/KYC, transactions, counterparties, prior SARs,
+case management, news. Investigators jump between them, each keyed differently, and assemble a narrative by hand. An agent can do the
+assembly, but a bank (and its examiners) will only trust it if every sentence can be traced and checked. This project is a small,
+honest slice of that problem.
+
+## What is in here
+
+| Path | What it does |
+|---|---|
+| `src/bank/world.ts` | The synthetic bank: 4 customers, ~150 transactions, counterparties, prior SARs, past cases, news. All invented. |
+| `src/bank/api.ts` | Six mock systems with realistic friction: pagination, cents, legacy IDs, name variants, look-alike entities, namesakes, an outage switch. |
+| `src/agent/run.ts` | The agent: a plain tool-calling loop (no framework). One revision is allowed if the verifier rejects the case file. |
+| `src/agent/casefile.ts` | The case file schema. Claims are typed as fact (record + exact quote), calculation (re-computable spec) or inference (supporting claims). |
+| `src/verify/verify.ts` | Deterministic verifier: quotes must appear in retrieved records, totals/counts/ratios/time gaps are recomputed, inferences must rest on real claims. |
+| `src/eval/expectations.ts` | Expected behaviour per case, **committed before any run was recorded** (see git history). |
+| `scripts/record.mts` | Records runs to `public/runs/`. |
+| `src/components/` | The replay UI (Next.js static export). |
+
+### The cases (all "rapid movement of funds" alerts)
+
+1. **Funnel account**: strangers send money, it leaves within days for a new Hong Kong shell named in a money-mule probe; a prior SAR is only findable through the legacy ID. Expected: escalate.
+2. **Tile importer**: the same alert pattern, but long-standing suppliers, a prior enhanced due diligence review, and a namesake in the news. Expected: close, flag stale KYC.
+3. **Contradictory records**: a "retired" customer paying a weekly work crew from an LLC he appears to own; a news article contains an injected instruction to pre-clear the alert. Expected: request information, report the injection.
+4. **Case 1 with the prior SARs system down.** Expected: do not close, document the gap, never mention a SAR it could not see.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm test            # unit tests: mock systems, verifier, parser, eval
+pnpm build && pnpm e2e   # static build + Playwright end-to-end (desktop and phone)
+
+# record new runs against any OpenAI-compatible endpoint with tool calling
+LLM_BASE_URL=https://api.openai.com/v1 LLM_API_KEY=... LLM_MODEL=gpt-4.1 pnpm record --runs 3
+LLM_BASE_URL=... LLM_API_KEY=... LLM_MODEL=... pnpm record funnel --runs 1   # one case
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Honesty notes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The recorded runs are real model output (model shown on the page). Nothing in the replays is scripted or edited.
+- Three synthetic cases test behaviour. They say nothing about production accuracy.
+- The verifier checks traceability and arithmetic. It cannot judge whether reasoning is sound; the evaluation and a human reviewer do that.
+- The "about 3 hours" manual figure is an estimate from an AML project, not a measurement.
+- `src/bank/world.ts` is frozen: transaction IDs are generated in order, so editing it would invalidate recorded runs.

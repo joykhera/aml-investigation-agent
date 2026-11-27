@@ -8,6 +8,7 @@ export type Message =
 
 export interface ChatResult {
   content: string | null;
+  reasoning?: string | null;
   tool_calls: ToolCall[];
   model: string;
   usage: { prompt_tokens: number; completion_tokens: number };
@@ -30,12 +31,14 @@ function parse(raw: string): ChatResult {
     const m = j.choices?.[0]?.message ?? {};
     return {
       content: m.content ?? null,
+      reasoning: m.reasoning_content ?? m.reasoning ?? null,
       tool_calls: m.tool_calls ?? [],
       model: j.model ?? "",
       usage: { prompt_tokens: j.usage?.prompt_tokens ?? 0, completion_tokens: j.usage?.completion_tokens ?? 0 },
     };
   }
   let content = "";
+  let reasoning = "";
   let model = "";
   const calls = new Map<number, ToolCall>();
   const usage = { prompt_tokens: 0, completion_tokens: 0 };
@@ -48,6 +51,7 @@ function parse(raw: string): ChatResult {
     if (j.usage) Object.assign(usage, { prompt_tokens: j.usage.prompt_tokens ?? 0, completion_tokens: j.usage.completion_tokens ?? 0 });
     const d = j.choices?.[0]?.delta ?? j.choices?.[0]?.message ?? {};
     if (d.content) content += d.content;
+    if (d.reasoning_content) reasoning += d.reasoning_content;
     for (const tc of d.tool_calls ?? []) {
       const idx = tc.index ?? calls.size;
       const cur = calls.get(idx) ?? { id: tc.id ?? `call_${idx}`, type: "function" as const, function: { name: "", arguments: "" } };
@@ -57,7 +61,7 @@ function parse(raw: string): ChatResult {
       calls.set(idx, cur);
     }
   }
-  return { content: content || null, tool_calls: [...calls.values()], model, usage };
+  return { content: content || null, reasoning: reasoning || null, tool_calls: [...calls.values()], model, usage };
 }
 
 export async function chat(cfg: LLMConfig, messages: Message[], tools: unknown[]): Promise<ChatResult> {
@@ -67,7 +71,8 @@ export async function chat(cfg: LLMConfig, messages: Message[], tools: unknown[]
       const res = await fetch(`${cfg.baseUrl}/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.apiKey}` },
-        body: JSON.stringify({ model: cfg.model, messages, tools, stream: false, temperature: 0.2, max_tokens: 16000 }),
+        // Streaming keeps long generations (the final case file) from hitting gateway timeouts.
+        body: JSON.stringify({ model: cfg.model, messages, tools, stream: true, stream_options: { include_usage: true }, temperature: 0.2, max_tokens: 16000 }),
         signal: AbortSignal.timeout(cfg.timeoutMs ?? 300_000),
       });
       const text = await res.text();

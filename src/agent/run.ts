@@ -80,6 +80,14 @@ Alert window: ${a.window.from} to ${a.window.to}
 Investigate and submit the case file.`;
 }
 
+function cleanReasoning(r?: string | null): string {
+  if (!r) return "";
+  const text = r.replace(/\*\*[^*]+\*\*\s*/g, "").replace(/\s+/g, " ").trim();
+  if (text.length <= 420) return text;
+  const cut = text.slice(0, 420);
+  return cut.slice(0, Math.max(cut.lastIndexOf(". ") + 1, 200)) + (cut.lastIndexOf(". ") > 0 ? "" : "...");
+}
+
 const REQUIRED: (keyof CaseFile)[] = ["summary", "subject", "claims", "disposition", "disposition_rationale"];
 
 export async function investigate(cfg: LLMConfig, scenario: CaseScenario, runIndex = 0, log: (s: string) => void = () => {}): Promise<RunRecord> {
@@ -100,9 +108,11 @@ export async function investigate(cfg: LLMConfig, scenario: CaseScenario, runInd
     rec.tokens.prompt += r.usage.prompt_tokens;
     rec.tokens.completion += r.usage.completion_tokens;
     messages.push({ role: "assistant", content: r.content, tool_calls: r.tool_calls.length ? r.tool_calls : undefined });
-    if (r.content?.trim()) {
-      rec.steps.push({ t_ms: Date.now() - t0, kind: "note", note: r.content.trim() });
-      log(`  note: ${r.content.trim().slice(0, 140)}`);
+    // Prefer the model's visible text; fall back to its reasoning summary when a model keeps thoughts in a separate field.
+    const note = (r.content?.trim() || cleanReasoning(r.reasoning)).trim();
+    if (note) {
+      rec.steps.push({ t_ms: Date.now() - t0, kind: "note", note });
+      log(`  note: ${note.slice(0, 140)}`);
     }
     if (!r.tool_calls.length) {
       if (nudged) break;
