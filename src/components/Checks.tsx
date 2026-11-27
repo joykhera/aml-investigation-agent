@@ -42,8 +42,7 @@ export default function Checks({ run, runs, verification, onRun }: Props) {
           </div>
         )}
         <p className="text-[12.5px] text-ink-3 mt-2 leading-relaxed">
-          Facts must quote text that really appears in a record the agent retrieved. Totals, counts, ratios and time gaps are recomputed from the
-          transactions. Inferences must rest on existing claims. It cannot judge whether the reasoning is right; the checks below and a human do that.
+          Quotes must exist in retrieved records; numbers are recomputed; inferences must rest on real claims.
         </p>
       </section>
 
@@ -91,7 +90,7 @@ export default function Checks({ run, runs, verification, onRun }: Props) {
             </table>
           </div>
           <p className="text-[12.5px] text-ink-3 mt-2 leading-relaxed">
-            Checks were written and committed before any run was recorded. Failures are shown, not hidden. Three synthetic cases test behaviour, not production accuracy.
+            Checks committed before any run was recorded.
           </p>
         </section>
       )}

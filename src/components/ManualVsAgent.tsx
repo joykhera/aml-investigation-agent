@@ -13,8 +13,8 @@ export default function ManualVsAgent({ run }: { run: RunRecord }) {
   return (
     <div className="space-y-5" data-testid="manual-vs-agent">
       <div className="space-y-3">
-        <Bar label="Manual investigation" value="about 3 hours" note="Estimate from Joy's AML project. Not measured here." width={100} tone="var(--ink-3)" />
-        <Bar label="This agent run" value={fmtDuration(run.duration_ms)} note="Measured wall-clock time, including model latency." width={pct} tone="var(--accent)" />
+        <Bar label="Manual investigation" value="about 3 hours" note="Estimate, not measured." width={100} tone="var(--ink-3)" />
+        <Bar label="This agent run" value={fmtDuration(run.duration_ms)} note="Measured, including model latency." width={pct} tone="var(--accent)" />
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <Stat n={String(calls.length)} label="system lookups" />
@@ -22,16 +22,7 @@ export default function ManualVsAgent({ run }: { run: RunRecord }) {
         <Stat n={String(records)} label="records read" />
         <Stat n={String(run.llm_calls)} label="model calls" />
       </div>
-      <div className="rounded-md border border-line bg-panel-2 px-4 py-3 text-[13px] leading-relaxed text-ink-2">
-        <p>
-          <span className="font-semibold text-ink">What this does not remove:</span> a person still reviews the case file and makes the decision.
-          The point is that every claim they read links to its source, so review is checking, not re-investigating.
-        </p>
-        <p className="mt-2">
-          Manually, the same evidence means logging into separate systems for KYC, transactions, counterparties, prior SARs, related cases and
-          news, each keyed by a different identifier, and copying findings into a narrative by hand.
-        </p>
-      </div>
+      <p className="text-[13px] text-ink-2">A person still reviews and decides. Every claim links to its source, so review is checking, not re-investigating.</p>
       <p className="text-[12px] text-ink-3">
         Model: {run.model}. Tokens: {run.tokens.prompt.toLocaleString()} in, {run.tokens.completion.toLocaleString()} out. Recorded {run.started_at.slice(0, 10)}.
       </p>

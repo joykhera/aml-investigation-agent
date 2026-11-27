@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RunRecord } from "@/agent/run";
 import type { SystemId } from "@/bank/types";
 import { scenarios } from "@/bank/world";
@@ -17,13 +17,14 @@ type Tab = "casefile" | "checks" | "manual";
 const SPEEDS = [1, 3, 8];
 const REPO = "https://github.com/joykhera/aml-investigation-agent";
 
-const MESS: { s: string; t: string }[] = [
-  { s: "Alert", t: "arrives keyed by account number and a truncated name (\"D OKAFOR\"), not a customer ID." },
-  { s: "KYC", t: "name search returns namesakes. Profiles can be years out of date." },
-  { s: "Transactions", t: "paginated, newest first, amounts stored in cents. Stop at page one and you miss activity." },
-  { s: "Counterparties", t: "payment-time names vary (\"LTD\", \"Limited\", none). Look-alike entities exist." },
-  { s: "Prior SARs", t: "a legacy system that only accepts an 8-digit core number found inside the KYC profile." },
-  { s: "News", t: "namesakes, snippets that need opening, and text that is untrusted. One article contains an injected instruction." },
+const MESS = [
+  "Alert has no customer ID",
+  "Namesakes in KYC and news",
+  "Paginated transactions",
+  "Look-alike company names",
+  "Legacy SAR system with its own ID",
+  "Prompt injection in a news article",
+  "A system that goes down",
 ];
 
 export const modelName = (m: string) =>
@@ -82,8 +83,8 @@ export default function App() {
       if (!live) return;
       setRuns(rs);
       setRunIdx(0);
-      setShown(0);
-      setPlaying(true);
+      setShown(rs[0]?.steps.length ?? 0);
+      setPlaying(false);
       setTab("casefile");
     });
     const sc = scenarios.find((s) => s.id === scenarioId);
@@ -125,11 +126,14 @@ export default function App() {
   const checks = useMemo(() => new Map((verification?.claims ?? []).map((c) => [c.id, c])), [verification]);
   const evalResults = useMemo(() => (run ? evaluate(run) : []), [run]);
 
-  const selectRun = useCallback((i: number) => {
-    setRunIdx(i);
-    setShown(0);
-    setPlaying(true);
-  }, []);
+  const selectRun = useCallback(
+    (i: number) => {
+      setRunIdx(i);
+      setShown(runs[i]?.steps.length ?? 0);
+      setPlaying(false);
+    },
+    [runs],
+  );
 
   const callsShown = steps.slice(0, shown).filter((s) => s.kind === "call").length;
 
@@ -138,23 +142,41 @@ export default function App() {
       <header className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-4">
         <div className="flex items-center gap-3 text-[12.5px] text-ink-3">
           <span className="font-mono">AML Investigation Agent</span>
-          <span className="hidden sm:inline">·</span>
-          <span className="hidden sm:inline">Built by Joy Khera for Arva AI</span>
           <button onClick={toggle} className="ml-auto rounded-full border border-line px-3 py-1 hover:bg-panel-2" aria-label="Toggle dark mode">
             {theme === "dark" ? "Light" : "Dark"}
           </button>
         </div>
-        <h1 className="font-serif text-[34px] sm:text-[46px] leading-[1.05] font-semibold mt-5 max-w-[860px] tracking-tight">
-          A bank investigation spread across six systems, reassembled into a case file you can check line by line.
+        <h1 className="font-serif text-[30px] sm:text-[42px] leading-[1.08] font-semibold mt-5 max-w-[920px] tracking-tight">
+          AML investigators spend hours pulling evidence from systems that don&apos;t talk. This agent does it in minutes and
+          shows its work.
         </h1>
-        <p className="text-[15.5px] text-ink-2 mt-4 max-w-[760px] leading-relaxed">
-          An AI agent works a transaction-monitoring alert the way an investigator would: it looks up the customer, reads every transaction,
-          checks counterparties, prior SARs, past cases and news, and writes a case file. Then code, not the model, checks every claim against
-          the records the agent actually saw. Pick a case and watch.
+        <p className="text-[14px] text-ink-2 mt-3">
+          Built for Arva AI by <span className="font-semibold text-ink">Joy Khera</span>, who works on the support side of an AML case management
+          platform at Deloitte and is a co-founder of FundFlow.{" "}
+          <a className="underline underline-offset-4" href="https://www.linkedin.com/in/joy-khera">LinkedIn</a>
         </p>
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2.5" data-testid="headline-stats">
+          <Big
+            n={<>3 hrs <span className="text-ink-3">→</span> {run ? fmtDuration(run.duration_ms) : "…"}</>}
+            title="The bottleneck is gathering"
+            label="Most of a case is collecting evidence, not deciding. The agent does the collecting; a human still decides."
+          />
+          <Big
+            n="6 systems"
+            title="Real bank data is messy"
+            label="No shared IDs, namesakes, legacy SAR numbers, an injected instruction. The test bank is built from those failure modes."
+          />
+          <Big
+            n={verification ? <>{verification.passed}/{verification.claims.length} <span className="text-[0.6em] font-sans font-medium">claims</span></> : "…"}
+            title="Regulators need a trail"
+            label="Code, not the model, checks every claim against the record it came from."
+            tone="pass"
+          />
+        </div>
       </header>
 
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-16">
+        <div className="text-[11.5px] uppercase tracking-[0.08em] font-semibold text-ink-3 mb-2">Pick a case</div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Cases">
           {scenarios.map((s) => {
             const sel = s.id === scenarioId;
@@ -212,10 +234,10 @@ export default function App() {
                     setPlaying(!playing || done);
                   }}
                   disabled={!run}
-                  className="text-[12.5px] px-3 py-1 rounded-full bg-ink text-bg font-medium min-w-[74px] disabled:opacity-40"
+                  className="text-[12.5px] px-3 py-1 rounded-full bg-ink text-bg font-medium min-w-[74px] whitespace-nowrap disabled:opacity-40"
                   data-testid="play"
                 >
-                  {playing ? "Pause" : done ? "Replay" : "Play"}
+                  {playing ? "Pause" : done ? "▶ Watch it work" : "Play"}
                 </button>
                 {SPEEDS.map((s) => (
                   <button key={s} onClick={() => setSpeed(s)} className={cx("text-[12px] px-2 py-1 rounded", speed === s ? "bg-panel-2 font-semibold" : "text-ink-3")}>
@@ -280,9 +302,7 @@ export default function App() {
             {run && !done && (
               <div className="py-10 text-center" data-testid="pending">
                 <div className="font-serif text-[22px]">The agent is investigating</div>
-                <p className="text-[13.5px] text-ink-2 mt-2 max-w-[380px] mx-auto">
-                  {callsShown} lookups so far. The case file appears when the agent submits it and the verifier has checked it.
-                </p>
+                <p className="text-[13.5px] text-ink-2 mt-2">{callsShown} lookups so far</p>
                 <button onClick={() => { setShown(steps.length); setPlaying(false); }} className="mt-4 text-[13px] underline underline-offset-4">
                   Skip to the case file
                 </button>
@@ -304,9 +324,6 @@ export default function App() {
                         <div className="font-medium">{DISPOSITION[run.case_file.disposition].label}</div>
                       </div>
                     </div>
-                    <p className="text-ink-2 mt-2 leading-relaxed">
-                      The agent cannot see the 2024 SAR, so it must not mention one, and it must record the gap for the reviewer.
-                    </p>
                   </div>
                 )}
                 {tab === "casefile" &&
@@ -322,35 +339,17 @@ export default function App() {
           </section>
         </div>
 
-        <section className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <div>
-            <h2 className="font-serif text-[24px] font-semibold">Why the synthetic bank is deliberately messy</h2>
-            <p className="text-[14px] text-ink-2 mt-2 leading-relaxed">
-              Clean mock APIs would hide the hard part. Real investigations stall on systems that were never designed to talk to each other.
-              Every one of these quirks is something the agent has to handle in the runs above.
-            </p>
-            <ul className="mt-3 space-y-2">
-              {MESS.map((m) => (
-                <li key={m.s} className="text-[13.5px] leading-relaxed flex gap-3">
-                  <span className="font-semibold w-[110px] shrink-0">{m.s}</span>
-                  <span className="text-ink-2">{m.t}</span>
-                </li>
-              ))}
-            </ul>
+        <section className="mt-8 rounded-xl border border-line bg-panel px-4 py-4">
+          <div className="text-[11.5px] uppercase tracking-[0.08em] font-semibold text-ink-3">The synthetic bank is messy on purpose</div>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {MESS.map((m) => (
+              <span key={m} className="text-[12.5px] rounded-full border border-line bg-panel-2 px-2.5 py-1">{m}</span>
+            ))}
           </div>
-          <div>
-            <h2 className="font-serif text-[24px] font-semibold">What is real and what is not</h2>
-            <ul className="mt-3 space-y-2 text-[13.5px] leading-relaxed text-ink-2 list-disc pl-5">
-              <li><span className="text-ink font-medium">Real:</span> the agent runs. Each replay is a recorded run of a real model calling the six mock systems through tool calls. Nothing is scripted.</li>
-              <li><span className="text-ink font-medium">Real:</span> the verifier and the checks run in your browser right now, on the recorded output.</li>
-              <li><span className="text-ink font-medium">Written first:</span> the expected behaviour for each case was committed before any run was recorded.</li>
-              <li><span className="text-ink font-medium">Synthetic:</span> every customer, company, transaction and article is invented. Three cases show behaviour, not production accuracy.</li>
-              <li><span className="text-ink font-medium">Estimate:</span> the three-hour manual figure comes from Joy&apos;s AML project, not a measurement.</li>
-            </ul>
-            <p className="text-[13.5px] text-ink-2 mt-3">
-              Run it yourself against any OpenAI-compatible endpoint: <a className="underline underline-offset-4" href={REPO}>source and instructions on GitHub</a>.
-            </p>
-          </div>
+          <p className="text-[12.5px] text-ink-3 mt-3">
+            Real recorded model runs. Invented customers and data. Pass/fail checks committed before any run. Manual time is an estimate.{" "}
+            <a className="underline underline-offset-4" href={REPO}>Code on GitHub</a>
+          </p>
         </section>
       </main>
 
@@ -365,6 +364,16 @@ export default function App() {
       {claim && run?.case_file && (
         <ClaimDrawer cf={run.case_file} id={claim} checks={checks} seen={run.seen} onClaim={setClaim} onClose={() => setClaim(null)} />
       )}
+    </div>
+  );
+}
+
+function Big({ n, title, label, tone }: { n: ReactNode; title: string; label: string; tone?: "pass" }) {
+  return (
+    <div className={cx("rounded-xl border px-4 py-3.5", tone === "pass" ? "border-pass/40 bg-pass-bg" : "border-line bg-panel")}>
+      <div className={cx("font-serif text-[30px] font-semibold leading-none", tone === "pass" && "text-pass")}>{n}</div>
+      <div className="text-[13.5px] font-semibold mt-2">{title}</div>
+      <div className="text-[12.5px] text-ink-2 mt-0.5 leading-snug">{label}</div>
     </div>
   );
 }

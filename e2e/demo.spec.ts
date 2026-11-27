@@ -19,9 +19,12 @@ test.afterEach(async ({ page }) => {
   expect((page as unknown as { _errors: string[] })._errors).toEqual([]);
 });
 
-test("replay plays, then shows a verified case file", async ({ page }) => {
+test("result shows immediately, replay plays, then shows a verified case file", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByTestId("disposition")).toHaveText(EXPECTED.funnel, { timeout: 15_000 });
+  await expect(page.getByTestId("headline-stats")).toContainText("claims");
+  await page.getByTestId("play").click();
   await expect(page.locator('[data-kind="call"]').first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("pending")).toBeVisible();
   await page.getByTestId("skip").click();
@@ -60,6 +63,7 @@ for (const id of SCENARIOS) {
 test("clicking a fact shows the source record with the quote highlighted", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("skip").click();
+  await page.getByTestId("full-casefile").locator("summary").click();
   const factRow = page.locator("[data-claim-row]").first();
   await factRow.click();
   await expect(page.getByTestId("claim-drawer")).toBeVisible();
@@ -71,6 +75,7 @@ test("clicking a fact shows the source record with the quote highlighted", async
 test("a calculation shows the transactions it was recomputed from", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("skip").click();
+  await page.getByTestId("full-casefile").locator("summary").click();
   const calc = page.locator("[data-claim-row]").filter({ hasText: "Calc" }).first();
   await calc.click();
   await expect(page.getByTestId("claim-drawer").locator("table tbody tr").first()).toBeVisible();

@@ -61,22 +61,8 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
       <div className={cx("rounded-lg border px-4 py-3 mb-3", toneBg)}>
         <div className="text-[11px] uppercase tracking-[0.08em] font-semibold text-ink-3">Recommended disposition</div>
         <div className={cx("font-serif text-[22px] font-semibold leading-tight mt-0.5", toneText)} data-testid="disposition">{d.label}</div>
-        <p className="text-[13.5px] text-ink-2 mt-1.5 leading-relaxed">{cf.disposition_rationale}</p>
-        <div className="text-[11.5px] text-ink-3 mt-1.5">Agent confidence: {cf.confidence}. A human investigator makes the final decision.</div>
+        <div className="text-[12px] text-ink-3 mt-1">Agent confidence: {cf.confidence}. A human makes the final decision.</div>
       </div>
-
-      <Section title="Summary">
-        <p className="text-[14px] leading-relaxed">{cf.summary}</p>
-      </Section>
-
-      <Section title="Subject and identity resolution">
-        <p className="text-[13.5px] leading-relaxed text-ink-2">
-          <span className="font-semibold text-ink">{cf.subject.name}</span>
-          {cf.subject.customer_id && <span className="font-mono text-[12px] ml-1.5">{cf.subject.customer_id}</span>}
-          <br />
-          {cf.subject.identity_resolution}
-        </p>
-      </Section>
 
       {cf.security_notes.length > 0 && (
         <Section title="Security notes" count={cf.security_notes.length} tone="text-fail">
@@ -95,7 +81,7 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
         <ul className="space-y-2">
           {cf.red_flags.map((f, i) => (
             <li key={i} className="text-[13.5px] leading-relaxed">
-              <span className="font-semibold">{f.typology}.</span> {f.text}
+              <span className="font-semibold">{f.typology}.</span> <span className="text-ink-2">{f.text}</span>
               <Chips ids={f.claim_ids} checks={checks} onClaim={onClaim} />
             </li>
           ))}
@@ -127,6 +113,26 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
           </ul>
         </Section>
       )}
+
+      <details className="border-t border-line pt-3" data-testid="full-casefile">
+        <summary className="cursor-pointer text-[13.5px] font-semibold select-none">
+          Full case file and all {cf.claims.length} claims <span className="text-ink-3 font-normal">(click any claim to see its source)</span>
+        </summary>
+        <div className="mt-2">
+          <Section title="Summary">
+            <p className="text-[14px] leading-relaxed">{cf.summary}</p>
+          </Section>
+          <Section title="Why this disposition">
+            <p className="text-[13.5px] leading-relaxed text-ink-2">{cf.disposition_rationale}</p>
+          </Section>
+      <Section title="Subject and identity resolution">
+        <p className="text-[13.5px] leading-relaxed text-ink-2">
+          <span className="font-semibold text-ink">{cf.subject.name}</span>
+          {cf.subject.customer_id && <span className="font-mono text-[12px] ml-1.5">{cf.subject.customer_id}</span>}
+          <br />
+          {cf.subject.identity_resolution}
+        </p>
+      </Section>
 
       {cf.timeline.length > 0 && (
         <Section title="Timeline" count={cf.timeline.length}>
@@ -171,7 +177,6 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
       </Section>
 
       <Section title="All claims" count={cf.claims.length}>
-        <p className="text-[12.5px] text-ink-3 mb-2">Click any claim to see the exact record, the recomputation, or the claims it rests on.</p>
         <ul className="space-y-1">
           {cf.claims.map((c) => {
             const ch = checks.get(c.id);
@@ -188,6 +193,8 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
           })}
         </ul>
       </Section>
+        </div>
+      </details>
     </div>
   );
 }
