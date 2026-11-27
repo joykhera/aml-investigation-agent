@@ -31,11 +31,13 @@ How to work:
 Case file rules (it is checked automatically after you submit):
 - Every fact claim cites the record IDs it came from AND gives an "evidence" string copied exactly from one of those records as returned
   (a field value such as "2021-05-18" or "Nominee director: Apex Corporate Services Ltd"). Only cite records you actually retrieved.
-- Every number you compute is a calculation claim with a calc spec listing the transaction IDs, so it can be recomputed. Use USD, not cents.
+- Every number you state about transactions (totals, counts, distinct senders, ratios, time gaps) is a calculation claim with a calc
+  spec listing the transaction IDs, so it can be recomputed. Use USD, not cents.
+- Evidence quotes must be specific to the claim; a generic value like "p2p" or "out" proves nothing and is flagged.
 - Every inference lists the claim IDs it rests on.
 - Dispositions: "escalate" (refer for SAR decision), "close" (activity explained, no further action), "request_information"
   (cannot decide without more information from the customer or the business; say exactly what is needed).
-Submit with submit_case_file exactly once.`;
+Write plainly and do not use em dashes. Submit with submit_case_file exactly once.`;
 
 export interface Step {
   t_ms: number;

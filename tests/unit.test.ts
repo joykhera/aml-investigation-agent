@@ -133,3 +133,21 @@ describe("LLM response parsing", () => {
     expect(JSON.parse(s.tool_calls[0].function.arguments)).toEqual({ a: 1 });
   });
 });
+
+describe("verifier additions", () => {
+  const p2p = lookup.allTransactions("ACC-55120", "2026-10-20", "2026-11-18").filter((t) => t.channel === "p2p" && t.direction === "in");
+  const ids = p2p.map((t) => t.txn_id);
+  it("recounts distinct counterparties (10 senders, not 9)", () => {
+    const mk = (n: number) => verify(baseCase([{ id: "C1", type: "calculation", text: "senders", calc: { op: "distinct_counterparties", txn_ids: ids, result: n } }]), seenFor(ids)).claims[0];
+    expect(mk(10).status).toBe("pass");
+    expect(mk(9).status).toBe("fail");
+  });
+  it("warns on generic quotes", () => {
+    const v = verify(baseCase([{ id: "C1", type: "fact", text: "x", sources: [{ system: "transactions", record_id: ids[0] }], evidence: "p2p" }]), seenFor(ids));
+    expect(v.claims[0].status).toBe("warn");
+  });
+  it("shows the look-alike Hong Kong entity as a lower-scored candidate", () => {
+    const r = bank.counterpartyLookup({ name: "Harbor Line Logistics" });
+    expect(r.records.map((x) => x.id)).toEqual(["CP-HK-4410", "CP-HK-0172"]);
+  });
+});

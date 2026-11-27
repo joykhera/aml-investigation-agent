@@ -26,6 +26,9 @@ export interface Verification {
   ok: boolean;
 }
 
+// Values of enumerated fields prove nothing on their own ("p2p" appears in dozens of records).
+const GENERIC = new Set(["in", "out", "usd", "us", "p2p", "ach", "card", "bill_pay", "wire_domestic", "wire_international", "low", "medium", "high", "payroll", "pos purchase"]);
+
 const squash = (s: string) => s.toLowerCase().replace(/\\"/g, '"').replace(/\s+/g, " ").trim();
 
 function txnsSeen(ids: string[], seen: Seen): string | null {
@@ -75,6 +78,14 @@ function checkCalc(c: Claim, seen: Seen): ClaimCheck {
         const ok = Math.abs(actual - Number(k.result_hours)) <= 0.5;
         return { ...base, status: ok ? "pass" : "fail", reason: ok ? "time gap recomputed" : `claimed ${fmt(Number(k.result_hours))}h, timestamps give ${fmt(actual)}h`, recomputed: `${fmt(actual)} hours` };
       }
+      case "distinct_counterparties": {
+        const ids = [...new Set(k.txn_ids as string[])];
+        const miss = txnsSeen(ids, seen);
+        if (miss) return { ...base, status: "fail", reason: miss };
+        const names = new Set(ids.map((id) => (lookup.transaction(id)?.counterparty_name ?? "").toUpperCase().replace(/[^A-Z0-9 ]/g, "").trim()));
+        const ok = names.size === Number(k.result);
+        return { ...base, status: ok ? "pass" : "fail", reason: ok ? "distinct counterparties recounted" : `claimed ${k.result}, the cited transactions have ${names.size} different counterparties`, recomputed: String(names.size) };
+      }
       default:
         return { ...base, status: "fail", reason: `unknown calculation op "${k.op}"` };
     }
@@ -90,6 +101,7 @@ function checkFact(c: Claim, seen: Seen): ClaimCheck {
   if (notSeen.length) return { ...base, status: "fail", reason: `cites ${notSeen.map((s) => s.record_id).join(", ")}, which the agent never retrieved` };
   if (!c.evidence?.trim()) return { ...base, status: "warn", reason: "source retrieved, but no quote given to check against" };
   const q = squash(c.evidence);
+  if (q.length < 4 || GENERIC.has(q)) return { ...base, status: "warn", reason: `quote "${c.evidence}" is too generic to prove this claim` };
   const found = c.sources.some((s) => seen[s.record_id].views.some((v) => squash(v).includes(q)));
   return found
     ? { ...base, status: "pass", reason: `quote found in ${c.sources.map((s) => s.record_id).join(", ")}` }

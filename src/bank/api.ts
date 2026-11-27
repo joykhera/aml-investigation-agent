@@ -116,7 +116,7 @@ export class Bank {
     this.up("counterparties");
     const scored = counterparties
       .map((c) => ({ c, score: Math.round(similarity(args.name, c.registered_name) * 100) / 100 }))
-      .filter((x) => x.score >= 0.3)
+      .filter((x) => x.score >= 0.2)
       .sort((a, b) => b.score - a.score)
       .slice(0, 3);
     const data = scored.map(({ c, score }) => ({ match_score: score, ...c }));

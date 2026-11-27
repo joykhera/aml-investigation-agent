@@ -5,7 +5,8 @@ export type Calc =
   | { op: "sum"; txn_ids: string[]; result_usd: number }
   | { op: "count"; txn_ids: string[]; result: number }
   | { op: "ratio"; numerator_txn_ids: string[]; denominator_txn_ids: string[]; result_pct: number }
-  | { op: "hours_between"; from_txn_id: string; to_txn_id: string; result_hours: number };
+  | { op: "hours_between"; from_txn_id: string; to_txn_id: string; result_hours: number }
+  | { op: "distinct_counterparties"; txn_ids: string[]; result: number };
 
 export interface Claim {
   id: string; // C1, C2, ...
@@ -87,7 +88,7 @@ export const CASE_FILE_SCHEMA = {
             description:
               "calculation only. One of: {op:'sum', txn_ids, result_usd} | {op:'count', txn_ids, result} | " +
               "{op:'ratio', numerator_txn_ids, denominator_txn_ids, result_pct} (sum of numerator / sum of denominator * 100) | " +
-              "{op:'hours_between', from_txn_id, to_txn_id, result_hours}",
+              "{op:'hours_between', from_txn_id, to_txn_id, result_hours} | {op:'distinct_counterparties', txn_ids, result} (number of different counterparty names)",
           },
           supports: { ...refs, description: "inference only: IDs of the fact or calculation claims it rests on" },
         },
