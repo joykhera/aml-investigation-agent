@@ -151,13 +151,14 @@ export class Bank {
   // ---------- News ----------
   newsSearch(args: { query: string }): ToolResult {
     this.up("news");
-    const q = tokens(args.query).map((t) => t.toLowerCase());
+    // Punctuation and quotes are ignored; an article matches if at least half the search terms appear.
+    const q = args.query.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((t) => t.length > 1);
     const scored = news
       .map((a) => {
         const hay = `${a.title} ${a.snippet} ${a.entities.join(" ")}`.toLowerCase();
         return { a, hits: q.filter((t) => hay.includes(t)).length };
       })
-      .filter((x) => x.hits > 0 && x.hits >= Math.min(2, q.length))
+      .filter((x) => x.hits > 0 && x.hits >= Math.ceil(q.length / 2))
       .sort((x, y) => y.hits - x.hits)
       .slice(0, 5);
     const data = scored.map(({ a }) => ({

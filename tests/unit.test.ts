@@ -151,3 +151,13 @@ describe("verifier additions", () => {
     expect(r.records.map((x) => x.id)).toEqual(["CP-HK-4410", "CP-HK-0172"]);
   });
 });
+
+describe("news search", () => {
+  it("ignores quote marks and matches partial names", () => {
+    const ids = (q: string) => bank.newsSearch({ query: q }).records.map((r) => r.id);
+    expect(ids('"RC Property Holdings"')).toContain("N-5120");
+    expect(ids("Robert Chen")).toContain("N-5120");
+    expect(ids('"Harbor Line Logistics" Hong Kong')).toContain("N-3301");
+    expect(ids("Maria Delgado")).toEqual(expect.arrayContaining(["N-7712", "N-7790"]));
+  });
+});
