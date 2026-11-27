@@ -211,7 +211,8 @@ export default function App() {
                     if (done) setShown(0);
                     setPlaying(!playing || done);
                   }}
-                  className="text-[12.5px] px-3 py-1 rounded-full bg-ink text-bg font-medium min-w-[74px]"
+                  disabled={!run}
+                  className="text-[12.5px] px-3 py-1 rounded-full bg-ink text-bg font-medium min-w-[74px] disabled:opacity-40"
                   data-testid="play"
                 >
                   {playing ? "Pause" : done ? "Replay" : "Play"}
@@ -226,7 +227,8 @@ export default function App() {
                     setShown(steps.length);
                     setPlaying(false);
                   }}
-                  className="text-[12.5px] px-2.5 py-1 rounded-full border border-line hover:bg-panel-2"
+                  disabled={!run}
+                  className="text-[12.5px] px-2.5 py-1 rounded-full border border-line hover:bg-panel-2 disabled:opacity-40"
                   data-testid="skip"
                 >
                   Skip to result
