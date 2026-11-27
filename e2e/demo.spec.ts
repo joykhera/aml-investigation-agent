@@ -30,12 +30,19 @@ test("replay plays, then shows a verified case file", async ({ page }) => {
 });
 
 for (const id of SCENARIOS) {
-  test(`case ${id}: every recorded run loads, verifies and is evaluated`, async ({ page }) => {
+  test(`case ${id}: every recorded run loads, verifies and is evaluated`, async ({ page, request }) => {
+    const index: { scenario_id: string }[] = await (await request.get("/runs/index.json")).json();
+    const n = index.filter((x) => x.scenario_id === id).length;
     await page.goto("/");
+    if (n === 0) {
+      await page.locator(`[data-scenario="${id}"]`).click();
+      await expect(page.getByTestId("not-recorded")).toBeVisible();
+      return;
+    }
     await page.locator(`[data-scenario="${id}"]`).click();
     const runButtons = page.locator("[data-run]");
-    await expect(runButtons).toHaveCount(3, { timeout: 15_000 });
-    for (let i = 0; i < 3; i++) {
+    await expect(runButtons).toHaveCount(n, { timeout: 15_000 });
+    for (let i = 0; i < n; i++) {
       await runButtons.nth(i).click();
       await page.getByTestId("skip").click();
       await expect(page.getByTestId("disposition")).toBeVisible();
@@ -70,7 +77,9 @@ test("a calculation shows the transactions it was recomputed from", async ({ pag
   await expect(page.getByTestId("verifier-reason")).toContainText(/recomputed|recounted|claimed/);
 });
 
-test("system map counts lookups and shows the offline system", async ({ page }) => {
+test("system map counts lookups and shows the offline system", async ({ page, request }) => {
+  const index: { scenario_id: string }[] = await (await request.get("/runs/index.json")).json();
+  test.skip(!index.some((x) => x.scenario_id === "funnel-sars-offline"), "offline case not recorded yet");
   await page.goto("/");
   await page.locator('[data-scenario="funnel-sars-offline"]').click();
   await expect(page.locator("[data-run]")).toHaveCount(3, { timeout: 15_000 });

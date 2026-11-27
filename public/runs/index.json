@@ -1,0 +1,17 @@
+[
+ {
+  "file": "funnel-0.json",
+  "scenario_id": "funnel",
+  "run_index": 0
+ },
+ {
+  "file": "funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1
+ },
+ {
+  "file": "funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2
+ }
+]

@@ -60,6 +60,7 @@ export default function App() {
   const { theme, toggle } = useTheme();
 
   const scenario = scenarios.find((s) => s.id === scenarioId)!;
+  const recorded = useMemo(() => new Set(index.map((x) => x.scenario_id)), [index]);
   const run = runs[runIdx] ?? null;
   const steps = useMemo(() => run?.steps ?? [], [run]);
   const done = run !== null && shown >= steps.length;
@@ -70,7 +71,12 @@ export default function App() {
 
   useEffect(() => {
     const files = index.filter((x) => x.scenario_id === scenarioId).sort((a, b) => a.run_index - b.run_index);
-    if (!files.length) return;
+    if (!files.length) {
+      setRuns([]);
+      setShown(0);
+      setPlaying(false);
+      return;
+    }
     let live = true;
     Promise.all(files.map((f) => fetch(`/runs/${f.file}`).then((r) => r.json() as Promise<RunRecord>))).then((rs) => {
       if (!live) return;
@@ -164,7 +170,9 @@ export default function App() {
                   sel ? "border-ink bg-panel shadow-[0_1px_0_var(--ink)]" : "border-line bg-panel/60 hover:bg-panel",
                 )}
               >
-                <div className="font-mono text-[11px] text-ink-3">{s.alert.alert_id}{s.offline.length ? " · system down" : ""}</div>
+                <div className="font-mono text-[11px] text-ink-3">
+                  {s.alert.alert_id}{s.offline.length ? " · system down" : ""}{index.length > 0 && !recorded.has(s.id) ? " · not recorded yet" : ""}
+                </div>
                 <div className="font-semibold text-[14.5px] mt-1 leading-snug">{s.title}</div>
                 <div className="text-[12.5px] text-ink-2 mt-0.5">{s.tagline}</div>
               </button>
@@ -262,7 +270,10 @@ export default function App() {
               ))}
             </div>
 
-            {!run && <p className="text-ink-3 text-sm">Loading recorded runs…</p>}
+            {!run && index.length > 0 && !recorded.has(scenarioId) && (
+              <p className="text-ink-3 text-sm py-10 text-center" data-testid="not-recorded">No recorded run for this case yet.</p>
+            )}
+            {!run && (index.length === 0 || recorded.has(scenarioId)) && <p className="text-ink-3 text-sm">Loading recorded runs…</p>}
 
             {run && !done && (
               <div className="py-10 text-center" data-testid="pending">
