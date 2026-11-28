@@ -1,47 +1,6 @@
 // The human parts of the page: why this exists, annotated moments from a real run,
 // decisions and mistakes, and where I would start at Arva. Written by hand, not generated from data.
 
-const LINKEDIN = "https://www.linkedin.com/in/joy-khera";
-const REPO = "https://github.com/joykhera/aml-investigation-agent";
-const LOOM_ID = process.env.NEXT_PUBLIC_LOOM_ID;
-
-export function Note() {
-  return (
-    <section className="max-w-[680px]" data-testid="note">
-      <h1 className="font-serif text-[32px] sm:text-[40px] leading-[1.1] font-semibold tracking-tight">
-        AI is good at aggregation and pattern matching. AML investigation is mostly both.
-      </h1>
-      <div className="font-serif text-[18px] sm:text-[19px] leading-[1.6] text-ink-2 mt-5 space-y-4">
-        <p>
-          Most of an investigation is pulling records together from systems that were never built to talk to each other, then spotting the
-          pattern in them. Those are exactly the things AI does well, so I was surprised by how little it is used for this work.
-        </p>
-        <p>
-          I work on the support side of an AML case management platform at Deloitte, so I know how these cases move and where they slow down.
-          Arva is building what I think this work should look like, and my experience lines up closely with it. Rather than just say that, I
-          built a small version.
-        </p>
-        <p>
-          Below is an agent working a synthetic alert across six mock bank systems, my notes on the parts that are actually hard, and the
-          mistakes I made along the way.
-        </p>
-      </div>
-      <div className="mt-5 text-[14px] text-ink-2">
-        <span className="font-serif italic text-[17px] text-ink">Joy Khera</span>
-        <span className="mx-2 text-ink-3">/</span>November 2026
-        <span className="mx-2 text-ink-3">/</span>
-        <a className="underline underline-offset-4" href={LINKEDIN}>LinkedIn</a>
-        <span className="mx-2 text-ink-3">/</span>
-        <a className="underline underline-offset-4" href={REPO}>Code</a>
-      </div>
-      {LOOM_ID && (
-        <div className="mt-6 aspect-video rounded-md overflow-hidden border border-line">
-          <iframe src={`https://www.loom.com/embed/${LOOM_ID}`} className="w-full h-full" allowFullScreen title="Walkthrough video" />
-        </div>
-      )}
-    </section>
-  );
-}
 
 interface Moment {
   title: string;
@@ -58,7 +17,7 @@ const MOMENTS: Moment[] = [
       "kyc     CUS-10482  Daniel Okafor         Newark NJ    b. 2001",
       "kyc     CUS-10577  Daniel Okafor-Mensah  Houston TX   b. 1987",
     ],
-    note: "Search by name and you get two people. The agent went by account number instead. Pick the wrong one here and every lookup after it is about somebody else.",
+    note: "Search by name and you get two people. The safe move is to resolve by account number. Pick the wrong one here and every lookup after it is about somebody else.",
   },
   {
     title: "The prior SAR hides behind an older ID",
@@ -84,14 +43,14 @@ const MOMENTS: Moment[] = [
   {
     title: "The famous namesake",
     record: ['news  N-3410  "Daniel Okafor scores twice as Lagos City win derby"', "      Midfielder, 24, Lagos.  Customer: student, Newark."],
-    note: "A name match in the news is not a match. The agent set this aside because nothing else lined up.",
+    note: "A name match in the news is not a match. Age, city and occupation all disagree, so it has to be set aside.",
   },
   {
     title: "The number a reviewer would otherwise redo",
     record: [
-      "C18  claimed     98.15% of inbound P2P went out to Harbor Line",
-      "     from        TX-0004, TX-0008, TX-0013, TX-0017 over 13 inbound",
-      "     recomputed  98.15%   verified",
+      "claim       98.15% of inbound P2P went out to Harbor Line",
+      "from        TX-0004, TX-0008, TX-0013, TX-0017 over 13 inbound",
+      "recomputed  98.15%   verified",
     ],
     note: "Models are bad at arithmetic and confident about it. So the agent cannot just assert a number. It names the transactions, and code redoes the math.",
   },
@@ -100,8 +59,8 @@ const MOMENTS: Moment[] = [
 export function Walkthrough() {
   return (
     <section className="mt-16" data-testid="walkthrough">
-      <h2 className="font-serif text-[26px] font-semibold">Five moments from one case, with my notes</h2>
-      <p className="text-[14px] text-ink-3 mt-1">Records are condensed from the synthetic bank and the first recorded run.</p>
+      <h2 className="font-serif text-[26px] font-semibold">The traps, with my notes</h2>
+      <p className="text-[14px] text-ink-3 mt-1">Records are condensed from the synthetic bank.</p>
       <ol className="mt-6 space-y-9">
         {MOMENTS.map((m, i) => (
           <li key={m.title} className="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-x-8 gap-y-3">
@@ -130,6 +89,10 @@ const DECISIONS: { title: string; body: string }[] = [
   {
     title: "My mock bank had a bug that hid the most important evidence.",
     body: "The news search returned nothing for quoted queries, so in one case the agent never saw the article carrying a planted instruction. The runs still looked fine. I found it reading the logs, fixed the search, and threw away every run recorded before the fix. The pass/fail checks were not touched.",
+  },
+  {
+    title: "Agents run as shipped CLIs, not raw API calls.",
+    body: "Claude Code and Codex each connect to the mock bank as an MCP server, with the same tools and the same instructions. That is closer to how agents get deployed than a hand-rolled loop, and every tool call carries the agent's stated hypothesis so a reviewer can follow its thinking.",
   },
   {
     title: "The pass/fail checks were written before any run.",

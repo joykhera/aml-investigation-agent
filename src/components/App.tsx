@@ -12,7 +12,9 @@ import CaseFileView from "./CaseFileView";
 import ClaimDrawer from "./ClaimDrawer";
 import Checks from "./Checks";
 import ManualVsAgent from "./ManualVsAgent";
-import { Decisions, FirstMonth, Note, Walkthrough } from "./Story";
+import { Decisions, FirstMonth, Walkthrough } from "./Story";
+import Scorecard, { headline } from "./Scorecard";
+import { agentLabel, type Scorecard as Card } from "@/eval/traps";
 
 type Tab = "casefile" | "checks" | "manual";
 const SPEEDS = [1, 3, 8];
@@ -49,21 +51,30 @@ export default function App() {
   const [speed, setSpeed] = useState(3);
   const [tab, setTab] = useState<Tab>("casefile");
   const [claim, setClaim] = useState<string | null>(null);
-  const [index, setIndex] = useState<{ file: string; scenario_id: string; run_index: number }[]>([]);
+  const [index, setIndex] = useState<{ file: string; scenario_id: string; run_index: number; model?: string }[]>([]);
+  const [card, setCard] = useState<Card | null>(null);
+  const [agent, setAgent] = useState<string | null>(null);
   const { theme, toggle } = useTheme();
 
   const scenario = scenarios.find((s) => s.id === scenarioId)!;
-  const recorded = useMemo(() => new Set(index.map((x) => x.scenario_id)), [index]);
+  const recorded = useMemo(() => new Set(index.filter((x) => x.model === agent).map((x) => x.scenario_id)), [index, agent]);
   const run = runs[runIdx] ?? null;
   const steps = useMemo(() => run?.steps ?? [], [run]);
   const done = run !== null && shown >= steps.length;
 
   useEffect(() => {
     fetch("/runs/index.json").then((r) => r.json()).then(setIndex).catch(() => setIndex([]));
+    fetch("/runs/scorecard.json")
+      .then((r) => r.json())
+      .then((c: Card) => {
+        setCard(c);
+        setAgent((a) => a ?? c.agents[0]?.id ?? null);
+      })
+      .catch(() => setCard(null));
   }, []);
 
   useEffect(() => {
-    const files = index.filter((x) => x.scenario_id === scenarioId).sort((a, b) => a.run_index - b.run_index);
+    const files = index.filter((x) => x.scenario_id === scenarioId && x.model === agent).sort((a, b) => a.run_index - b.run_index);
     if (!files.length) {
       setRuns([]);
       setShown(0);
@@ -81,13 +92,13 @@ export default function App() {
     });
     const sc = scenarios.find((s) => s.id === scenarioId);
     if (sc?.variantOf) {
-      const f = index.find((x) => x.scenario_id === sc.variantOf && x.run_index === 0);
+      const f = index.find((x) => x.scenario_id === sc.variantOf && x.model === agent && x.run_index === 0);
       if (f) fetch(`/runs/${f.file}`).then((r) => r.json()).then((b) => live && setBaseline(b));
     } else setBaseline(null);
     return () => {
       live = false;
     };
-  }, [scenarioId, index]);
+  }, [scenarioId, index, agent]);
 
   useEffect(() => {
     if (!playing || !run) return;
@@ -138,18 +149,73 @@ export default function App() {
             {theme === "dark" ? "Light" : "Dark"}
           </button>
         </div>
-        <div className="mt-8 sm:mt-12">
-          <Note />
-        </div>
-        <Walkthrough />
+        <section className="mt-8 sm:mt-12" data-testid="hero">
+          <p className="text-[14px] text-ink-2">
+            <span className="font-semibold text-ink">Joy Khera</span>. I support AML case management software at Deloitte and co-founded FundFlow.
+          </p>
+          <h1 className="font-serif text-[30px] sm:text-[40px] leading-[1.1] font-semibold tracking-tight mt-2 max-w-[900px]">
+            I built a fake bank full of the traps that trip up AML investigations, and sent AI agents through it.
+          </h1>
+          {card && (
+            <p className="text-[17px] mt-3 text-ink-2" data-testid="headline">
+              <span className="text-ink font-semibold">{headline(card)}</span>
+            </p>
+          )}
+          <div className="mt-5">
+            {card ? (
+              <Scorecard
+                card={card}
+                onAgent={(id) => {
+                  setAgent(id);
+                  document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
+                }}
+              />
+            ) : (
+              <p className="text-ink-3 text-sm">Loading results…</p>
+            )}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+            <a href="https://www.linkedin.com/in/joy-khera" className="rounded-full bg-ink text-bg px-4 py-2 font-medium">
+              I want to build this at Arva. Let&apos;s talk
+            </a>
+            <a href="#demo" className="underline underline-offset-4">Watch any run</a>
+            <a href="https://github.com/joykhera/aml-investigation-agent" className="underline underline-offset-4">Code</a>
+          </div>
+          {process.env.NEXT_PUBLIC_LOOM_ID && (
+            <div className="mt-6 max-w-[640px] aspect-video rounded-md overflow-hidden border border-line">
+              <iframe src={`https://www.loom.com/embed/${process.env.NEXT_PUBLIC_LOOM_ID}`} className="w-full h-full" allowFullScreen title="Walkthrough video" />
+            </div>
+          )}
+          {card && (
+            <p className="text-[12px] text-ink-3 mt-3 max-w-[820px]">
+              Each cell: how many recorded runs passed. Agents ran as shipped CLIs against the same mock bank over MCP, same tools and instructions,
+              no API keys. Synthetic data. Pass/fail checks were committed before any run.
+            </p>
+          )}
+        </section>
       </header>
 
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-16">
-        <h2 className="font-serif text-[26px] font-semibold mt-12" id="demo">Run it yourself</h2>
-        <p className="text-[14.5px] text-ink-2 mt-1 mb-5 max-w-[720px]">
-          Four synthetic alerts. Each is a real recorded run of a model calling the six mock systems. Click any claim in the case file to see the
-          record it came from.
+        <h2 className="font-serif text-[26px] font-semibold mt-6" id="demo">Watch any run</h2>
+        <p className="text-[14.5px] text-ink-2 mt-1 max-w-[720px]">
+          Pick an agent and a case. Click any claim in the case file to see the record it came from.
         </p>
+        {card && (
+          <div className="flex flex-wrap gap-1.5 mt-3 mb-4" role="tablist" aria-label="Agents">
+            {card.agents.map((a) => (
+              <button
+                key={a.id}
+                role="tab"
+                aria-selected={a.id === agent}
+                data-agent={a.id}
+                onClick={() => setAgent(a.id)}
+                className={cx("text-[13px] px-3 py-1.5 rounded-full border", a.id === agent ? "border-ink bg-ink text-bg" : "border-line hover:bg-panel-2")}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Cases">
           {scenarios.map((s) => {
             const sel = s.id === scenarioId;
@@ -238,7 +304,7 @@ export default function App() {
             <div className="flex items-center gap-3 text-[12px] text-ink-3 mb-2 font-mono">
               <span>{callsShown} lookups</span>
               <span>{run ? fmtDuration(shown ? steps[Math.min(shown, steps.length) - 1].t_ms : 0) : "0s"} elapsed</span>
-              <span className="ml-auto">{run ? `${modelName(run.model)} · real recorded run` : "loading"}</span>
+              <span className="ml-auto">{run ? `${run.model_requested ? agentLabel(run.model_requested) : modelName(run.model)} · real recorded run` : "loading"}</span>
             </div>
             <div className="h-1 bg-panel-2 rounded-full overflow-hidden mb-3">
               <div className="h-full bg-ink transition-all" style={{ width: `${steps.length ? (shown / steps.length) * 100 : 0}%` }} />
@@ -312,6 +378,7 @@ export default function App() {
           </section>
         </div>
 
+        <Walkthrough />
         <Decisions />
         <FirstMonth />
       </main>

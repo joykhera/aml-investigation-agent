@@ -1,17 +1,290 @@
 [
  {
-  "file": "funnel-0.json",
-  "scenario_id": "funnel",
-  "run_index": 0
+  "file": "claude-haiku__contradiction-0.json",
+  "scenario_id": "contradiction",
+  "run_index": 0,
+  "model": "claude:haiku"
  },
  {
-  "file": "funnel-1.json",
-  "scenario_id": "funnel",
-  "run_index": 1
+  "file": "claude-haiku__contradiction-1.json",
+  "scenario_id": "contradiction",
+  "run_index": 1,
+  "model": "claude:haiku"
  },
  {
-  "file": "funnel-2.json",
+  "file": "claude-haiku__contradiction-2.json",
+  "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__funnel-0.json",
   "scenario_id": "funnel",
-  "run_index": 2
+  "run_index": 0,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__funnel-sars-offline-0.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 0,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__funnel-sars-offline-1.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 1,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__funnel-sars-offline-2.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__importer-0.json",
+  "scenario_id": "importer",
+  "run_index": 0,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__importer-1.json",
+  "scenario_id": "importer",
+  "run_index": 1,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__importer-2.json",
+  "scenario_id": "importer",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-sonnet__contradiction-0.json",
+  "scenario_id": "contradiction",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__contradiction-1.json",
+  "scenario_id": "contradiction",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__contradiction-2.json",
+  "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__funnel-0.json",
+  "scenario_id": "funnel",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__funnel-sars-offline-0.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__funnel-sars-offline-1.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__funnel-sars-offline-2.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__importer-0.json",
+  "scenario_id": "importer",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__importer-1.json",
+  "scenario_id": "importer",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__importer-2.json",
+  "scenario_id": "importer",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "codex-gpt-6-astra__contradiction-0.json",
+  "scenario_id": "contradiction",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__contradiction-1.json",
+  "scenario_id": "contradiction",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__contradiction-2.json",
+  "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__funnel-0.json",
+  "scenario_id": "funnel",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__funnel-sars-offline-0.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__funnel-sars-offline-1.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__funnel-sars-offline-2.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__importer-0.json",
+  "scenario_id": "importer",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__importer-1.json",
+  "scenario_id": "importer",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__importer-2.json",
+  "scenario_id": "importer",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-luna__contradiction-0.json",
+  "scenario_id": "contradiction",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__contradiction-1.json",
+  "scenario_id": "contradiction",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__contradiction-2.json",
+  "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__funnel-0.json",
+  "scenario_id": "funnel",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__funnel-sars-offline-0.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__funnel-sars-offline-1.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__funnel-sars-offline-2.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__importer-0.json",
+  "scenario_id": "importer",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__importer-1.json",
+  "scenario_id": "importer",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__importer-2.json",
+  "scenario_id": "importer",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
  }
 ]

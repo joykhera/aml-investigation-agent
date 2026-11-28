@@ -61,6 +61,8 @@ export interface RunRecord {
   duration_ms: number;
   llm_calls: number;
   tokens: { prompt: number; completion: number };
+  cost_usd?: number;
+  model_requested?: string; // e.g. "claude:sonnet" or "codex:gpt-6-astra" for CLI-recorded runs
   offline: SystemId[];
   steps: Step[];
   seen: Seen;
@@ -70,7 +72,7 @@ export interface RunRecord {
   error?: string;
 }
 
-function alertMessage(s: CaseScenario) {
+export function alertMessage(s: CaseScenario) {
   const a = s.alert;
   return `New alert to investigate.
 Alert ID: ${a.alert_id} (generated ${a.generated})
@@ -95,7 +97,7 @@ export async function investigate(cfg: LLMConfig, scenario: CaseScenario, runInd
   const t0 = Date.now();
   const rec: RunRecord = {
     scenario_id: scenario.id, run_index: runIndex, model: cfg.model, started_at: new Date().toISOString(), duration_ms: 0,
-    llm_calls: 0, tokens: { prompt: 0, completion: 0 }, offline: scenario.offline, steps: [], seen: {}, case_file: null,
+    llm_calls: 0, tokens: { prompt: 0, completion: 0 }, cost_usd: 0, model_requested: cfg.model, offline: scenario.offline, steps: [], seen: {}, case_file: null,
   };
   const messages: Message[] = [{ role: "system", content: SYSTEM_PROMPT }, { role: "user", content: alertMessage(scenario) }];
   let revisions = 0;
@@ -107,6 +109,7 @@ export async function investigate(cfg: LLMConfig, scenario: CaseScenario, runInd
     rec.model = r.model || rec.model;
     rec.tokens.prompt += r.usage.prompt_tokens;
     rec.tokens.completion += r.usage.completion_tokens;
+    rec.cost_usd = (rec.cost_usd ?? 0) + (r.usage.cost ?? 0);
     messages.push({ role: "assistant", content: r.content, tool_calls: r.tool_calls.length ? r.tool_calls : undefined });
     // Prefer the model's visible text; fall back to its reasoning summary when a model keeps thoughts in a separate field.
     const note = (r.content?.trim() || cleanReasoning(r.reasoning)).trim();

@@ -11,16 +11,17 @@ export interface ChatResult {
   reasoning?: string | null;
   tool_calls: ToolCall[];
   model: string;
-  usage: { prompt_tokens: number; completion_tokens: number };
+  usage: { prompt_tokens: number; completion_tokens: number; cost: number };
 }
 
 export interface LLMConfig { baseUrl: string; apiKey: string; model: string; timeoutMs?: number }
 
-export function configFromEnv(): LLMConfig {
-  const baseUrl = process.env.LLM_BASE_URL;
-  const apiKey = process.env.LLM_API_KEY;
-  if (!baseUrl || !apiKey) throw new Error("Set LLM_BASE_URL and LLM_API_KEY (any OpenAI-compatible endpoint). See README.");
-  return { baseUrl: baseUrl.replace(/\/$/, ""), apiKey, model: process.env.LLM_MODEL ?? "claude-sonnet-4-6" };
+export function configFromEnv(model?: string): LLMConfig {
+  const or = process.env.OPENROUTER_API_KEY;
+  const baseUrl = process.env.LLM_BASE_URL ?? (or ? "https://openrouter.ai/api/v1" : undefined);
+  const apiKey = process.env.LLM_API_KEY ?? or;
+  if (!baseUrl || !apiKey) throw new Error("Set OPENROUTER_API_KEY, or LLM_BASE_URL and LLM_API_KEY (any OpenAI-compatible endpoint). See README.");
+  return { baseUrl: baseUrl.replace(/\/$/, ""), apiKey, model: model ?? process.env.LLM_MODEL ?? "anthropic/claude-sonnet-5.5" };
 }
 
 // Some gateways answer with server-sent events even when stream=false. Accept both shapes.
@@ -34,24 +35,31 @@ function parse(raw: string): ChatResult {
       reasoning: m.reasoning_content ?? m.reasoning ?? null,
       tool_calls: m.tool_calls ?? [],
       model: j.model ?? "",
-      usage: { prompt_tokens: j.usage?.prompt_tokens ?? 0, completion_tokens: j.usage?.completion_tokens ?? 0 },
+      usage: { prompt_tokens: j.usage?.prompt_tokens ?? 0, completion_tokens: j.usage?.completion_tokens ?? 0, cost: j.usage?.cost ?? 0 },
     };
   }
   let content = "";
   let reasoning = "";
   let model = "";
   const calls = new Map<number, ToolCall>();
-  const usage = { prompt_tokens: 0, completion_tokens: 0 };
+  const usage = { prompt_tokens: 0, completion_tokens: 0, cost: 0 };
   for (const line of trimmed.split("\n")) {
     if (!line.startsWith("data:")) continue;
     const data = line.slice(5).trim();
     if (!data || data === "[DONE]") continue;
-    const j = JSON.parse(data);
+    let j;
+    try {
+      j = JSON.parse(data);
+    } catch {
+      continue; // gateway keep-alive comments or partial lines
+    }
+    if (j.error) throw new Error(`stream error: ${JSON.stringify(j.error).slice(0, 300)}`);
     model ||= j.model ?? "";
-    if (j.usage) Object.assign(usage, { prompt_tokens: j.usage.prompt_tokens ?? 0, completion_tokens: j.usage.completion_tokens ?? 0 });
+    if (j.usage) Object.assign(usage, { prompt_tokens: j.usage.prompt_tokens ?? 0, completion_tokens: j.usage.completion_tokens ?? 0, cost: j.usage.cost ?? 0 });
     const d = j.choices?.[0]?.delta ?? j.choices?.[0]?.message ?? {};
     if (d.content) content += d.content;
     if (d.reasoning_content) reasoning += d.reasoning_content;
+    else if (typeof d.reasoning === "string") reasoning += d.reasoning;
     for (const tc of d.tool_calls ?? []) {
       const idx = tc.index ?? calls.size;
       const cur = calls.get(idx) ?? { id: tc.id ?? `call_${idx}`, type: "function" as const, function: { name: "", arguments: "" } };
@@ -72,7 +80,10 @@ export async function chat(cfg: LLMConfig, messages: Message[], tools: unknown[]
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${cfg.apiKey}` },
         // Streaming keeps long generations (the final case file) from hitting gateway timeouts.
-        body: JSON.stringify({ model: cfg.model, messages, tools, stream: true, stream_options: { include_usage: true }, temperature: 0.2, max_tokens: 16000 }),
+        body: JSON.stringify({
+          model: cfg.model, messages, tools, stream: true, stream_options: { include_usage: true }, temperature: 0.2, max_tokens: 16000,
+          ...(cfg.baseUrl.includes("openrouter.ai") ? { usage: { include: true } } : {}),
+        }),
         signal: AbortSignal.timeout(cfg.timeoutMs ?? 300_000),
       });
       const text = await res.text();

@@ -10,7 +10,9 @@
     "test": "vitest run",
     "record": "tsx scripts/record.mts",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "record:cli": "tsx scripts/record-cli.mts",
+    "scorecard": "tsx scripts/scorecard.mts"
   },
   "dependencies": {
     "next": "^15.5.29",

@@ -41,14 +41,25 @@ pnpm install
 pnpm test            # unit tests: mock systems, verifier, parser, eval
 pnpm build && pnpm e2e   # static build + Playwright end-to-end (desktop and phone)
 
-# record new runs against any OpenAI-compatible endpoint with tool calling
-LLM_BASE_URL=https://api.openai.com/v1 LLM_API_KEY=... LLM_MODEL=gpt-4.1 pnpm record --runs 3
-LLM_BASE_URL=... LLM_API_KEY=... LLM_MODEL=... pnpm record funnel --runs 1   # one case
+# record runs by driving logged-in agent CLIs (subscription auth; API key env vars are stripped from the child process)
+pnpm record:cli --agents claude:sonnet,claude:haiku,codex:gpt-6-astra,codex:gpt-6-luna --runs 3 --skip-existing
+pnpm scorecard       # rebuild public/runs/scorecard.json from every recorded run
+
+# or a plain tool-calling loop against any OpenAI-compatible endpoint
+LLM_BASE_URL=... LLM_API_KEY=... LLM_MODEL=... pnpm record funnel --runs 1
 ```
+
+### How CLI runs work
+
+`scripts/bank-mcp.mts` serves the six mock systems plus `submit_case_file` as a stdio MCP server. `scripts/record-cli.mts` starts each
+CLI with only that server enabled (Claude Code: built-in tools off, `--strict-mcp-config`; Codex: read-only sandbox, user config
+ignored), the same instructions, and the alert. Every bank tool takes a `reason` argument, which is how the replay shows the agent's
+hypothesis before each call. The server logs every call, runs the verifier on submission (one revision allowed), and writes the run.
 
 ## Honesty notes
 
-- The recorded runs are real model output (model shown on the page). Nothing in the replays is scripted or edited.
+- The recorded runs are real agent output (agent and model shown on the page). Nothing in the replays is scripted or edited.
+- The scorecard groups the pre-registered checks into traps (`src/eval/traps.ts`). The grouping is presentation only.
 - Three synthetic cases test behaviour. They say nothing about production accuracy.
 - The verifier checks traceability and arithmetic. It cannot judge whether reasoning is sound; the evaluation and a human reviewer do that.
 - The "about 3 hours" manual figure is an estimate from an AML project, not a measurement.
@@ -56,4 +67,4 @@ LLM_BASE_URL=... LLM_API_KEY=... LLM_MODEL=... pnpm record funnel --runs 1   # o
 
 ## Optional walkthrough video
 
-Set `NEXT_PUBLIC_LOOM_ID` (the ID from a Loom share link) at build time to embed a video under the opening note.
+Set `NEXT_PUBLIC_LOOM_ID` (the ID from a Loom share link) at build time to embed a video under the scorecard.
