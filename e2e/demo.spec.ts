@@ -19,7 +19,8 @@ test("result shows immediately, replay plays, then shows a verified case file", 
   await expect(page.getByTestId("disposition")).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("scorecard").locator("[data-trap]")).toHaveCount(10);
   await expect(page.getByTestId("headline")).toBeVisible();
-  await expect(page.getByTestId("walkthrough").locator("li")).toHaveCount(5);
+  await expect(page.locator('[data-testid="trap-map"] svg:visible [data-mark]')).toHaveCount(10);
+  await expect(page.getByTestId("receipts")).toBeVisible();
   await page.getByTestId("play").click();
   await expect(page.locator('[data-kind="call"]').first()).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId("pending")).toBeVisible();
@@ -101,6 +102,25 @@ test("switching agents loads that agent's runs", async ({ page, request }) => {
     await page.locator(`[data-agent="${a.id}"]`).click();
     await expect(page.getByText(`${a.label} · real recorded run`)).toBeVisible({ timeout: 15_000 });
   }
+});
+
+test("a red scorecard cell opens the run where that agent broke", async ({ page, request }) => {
+  const card = await (await request.get("/runs/scorecard.json")).json();
+  let target: { agent: string; trap: string; scenario: string; run: number } | null = null;
+  for (const t of card.traps)
+    for (const a of card.agents) {
+      const c = t.cells[a.id];
+      if (!target && c.fails.length) target = { agent: a.id, trap: t.id, ...c.fails[0] };
+    }
+  test.skip(!target, "every agent passed every trap");
+  const label = card.agents.find((a: { id: string }) => a.id === target!.agent).label;
+  await page.goto("/");
+  await page.locator(`[data-fail="${target!.agent}|${target!.trap}"]`).click();
+  await expect(page.locator(`[data-agent="${target!.agent}"]`)).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(`[data-scenario="${target!.scenario}"]`)).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText(`${label} · real recorded run`)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId("checks")).toBeVisible();
+  await expect(page.locator(`[data-check][data-pass="false"]`).first()).toBeVisible();
 });
 
 test("manual vs agent and dark mode", async ({ page }) => {

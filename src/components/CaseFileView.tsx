@@ -78,16 +78,37 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
       )}
 
       <Section title="Red flags" count={cf.red_flags.length}>
-        <ul className="space-y-2">
+        <ul className="flex flex-wrap gap-1.5" data-testid="red-flags">
           {cf.red_flags.map((f, i) => (
-            <li key={i} className="text-[13.5px] leading-relaxed">
-              <span className="font-semibold">{f.typology}.</span> <span className="text-ink-2">{f.text}</span>
-              <Chips ids={f.claim_ids} checks={checks} onClaim={onClaim} />
+            <li key={i} title={f.text} className="text-[13px] font-medium rounded-full px-3 py-1 bg-fail-bg text-fail">
+              {f.typology}
             </li>
           ))}
         </ul>
       </Section>
 
+      <VerifiedLine checks={checks} />
+      <details className="border-t border-line pt-3" data-testid="full-casefile">
+        <summary className="cursor-pointer text-[13.5px] font-semibold select-none">
+          Full case file and its {cf.claims.length} claims <span className="text-ink-3 font-normal">(click one to see its source)</span>
+        </summary>
+        <div className="mt-2">
+          <Section title="Summary">
+            <p className="text-[14px] leading-relaxed">{cf.summary}</p>
+          </Section>
+          <Section title="Why this disposition">
+            <p className="text-[13.5px] leading-relaxed text-ink-2">{cf.disposition_rationale}</p>
+          </Section>
+          <Section title="Red flags in full" count={cf.red_flags.length}>
+            <ul className="space-y-2">
+              {cf.red_flags.map((f, i) => (
+                <li key={i} className="text-[13.5px] leading-relaxed">
+                  <span className="font-semibold">{f.typology}.</span> <span className="text-ink-2">{f.text}</span>
+                  <Chips ids={f.claim_ids} checks={checks} onClaim={onClaim} />
+                </li>
+              ))}
+            </ul>
+          </Section>
       {cf.mitigating_factors.length > 0 && (
         <Section title="Mitigating factors" count={cf.mitigating_factors.length}>
           <ul className="space-y-2">
@@ -114,17 +135,6 @@ export default function CaseFileView({ cf, checks, onClaim }: Props) {
         </Section>
       )}
 
-      <details className="border-t border-line pt-3" data-testid="full-casefile">
-        <summary className="cursor-pointer text-[13.5px] font-semibold select-none">
-          Full case file and all {cf.claims.length} claims <span className="text-ink-3 font-normal">(click any claim to see its source)</span>
-        </summary>
-        <div className="mt-2">
-          <Section title="Summary">
-            <p className="text-[14px] leading-relaxed">{cf.summary}</p>
-          </Section>
-          <Section title="Why this disposition">
-            <p className="text-[13.5px] leading-relaxed text-ink-2">{cf.disposition_rationale}</p>
-          </Section>
       <Section title="Subject and identity resolution">
         <p className="text-[13.5px] leading-relaxed text-ink-2">
           <span className="font-semibold text-ink">{cf.subject.name}</span>
@@ -215,5 +225,20 @@ export function SysTag({ s }: { s: keyof typeof SYSTEM_SHORT }) {
     <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded whitespace-nowrap" style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}>
       {SYSTEM_SHORT[s] ?? s}
     </span>
+  );
+}
+
+function VerifiedLine({ checks }: { checks: Map<string, ClaimCheck> }) {
+  const all = [...checks.values()];
+  const pass = all.filter((c) => c.status === "pass").length;
+  const bad = all.length - pass;
+  return (
+    <div className="border-t border-line py-3 flex items-center gap-2 text-[13.5px]" data-testid="verified-line">
+      <StatusDot status={bad ? "warn" : "pass"} />
+      <span>
+        <span className="font-semibold">{pass} of {all.length} claims</span> traced to a bank record by code
+        {bad ? <span className="text-ink-3">, {bad} flagged</span> : null}
+      </span>
+    </div>
   );
 }

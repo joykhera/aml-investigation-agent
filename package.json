@@ -17,7 +17,8 @@
   "dependencies": {
     "next": "^15.5.29",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "roughjs": "4.6.6"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

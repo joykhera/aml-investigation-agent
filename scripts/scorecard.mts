@@ -11,7 +11,7 @@ const agentIds = [...new Set(runs.map((r) => r.model_requested!))].sort((a, b) =
   const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
 });
-const results = runs.map((r) => ({ agent: r.model_requested!, scenario: r.scenario_id, checks: evaluate(r) }));
+const results = runs.map((r) => ({ agent: r.model_requested!, scenario: r.scenario_id, run: r.run_index, checks: evaluate(r) }));
 
 const card: Scorecard = {
   agents: agentIds.map((id) => ({
@@ -22,6 +22,7 @@ const card: Scorecard = {
     id: t.id, label: t.label, why: t.why,
     cells: Object.fromEntries(agentIds.map((a) => {
       let pass = 0, total = 0;
+      const fails: { scenario: string; run: number }[] = [];
       for (const r of results.filter((x) => x.agent === a)) {
         for (const [sc, ck] of t.checks) {
           if (sc !== "*" && sc !== r.scenario) continue;
@@ -29,9 +30,11 @@ const card: Scorecard = {
           if (!c) continue;
           total++;
           if (c.pass) pass++;
+          else fails.push({ scenario: r.scenario, run: r.run });
         }
       }
-      return [a, { pass, total }];
+      fails.sort((x, y) => x.run - y.run);
+      return [a, { pass, total, fails }];
     })),
   })),
   generated: new Date().toISOString(),

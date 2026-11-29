@@ -12,12 +12,19 @@ import CaseFileView from "./CaseFileView";
 import ClaimDrawer from "./ClaimDrawer";
 import Checks from "./Checks";
 import ManualVsAgent from "./ManualVsAgent";
-import { Decisions, FirstMonth, Walkthrough } from "./Story";
+import { FirstMonth, Receipts } from "./Story";
+import TrapMap from "./TrapMap";
 import Scorecard, { headline } from "./Scorecard";
 import { agentLabel, type Scorecard as Card } from "@/eval/traps";
 
 type Tab = "casefile" | "checks" | "manual";
-const SPEEDS = [1, 3, 8];
+const SPEED = 3;
+const CASE_NAME: Record<string, string> = {
+  funnel: "Money mule?",
+  importer: "Tile importer",
+  contradiction: "Records disagree",
+  "funnel-sars-offline": "SAR system down",
+};
 const REPO = "https://github.com/joykhera/aml-investigation-agent";
 
 
@@ -48,12 +55,13 @@ export default function App() {
   const [baseline, setBaseline] = useState<RunRecord | null>(null);
   const [shown, setShown] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState(3);
   const [tab, setTab] = useState<Tab>("casefile");
   const [claim, setClaim] = useState<string | null>(null);
   const [index, setIndex] = useState<{ file: string; scenario_id: string; run_index: number; model?: string }[]>([]);
   const [card, setCard] = useState<Card | null>(null);
   const [agent, setAgent] = useState<string | null>(null);
+  const [hot, setHot] = useState<number | null>(null);
+  const [focus, setFocus] = useState<{ agent: string; scenario: string; run: number } | null>(null);
   const { theme, toggle } = useTheme();
 
   const scenario = scenarios.find((s) => s.id === scenarioId)!;
@@ -107,10 +115,10 @@ export default function App() {
       return;
     }
     const next = steps[shown];
-    const delay = (next.kind === "note" ? 1100 : next.kind === "verify" ? 1400 : 520) / speed;
+    const delay = (next.kind === "note" ? 1100 : next.kind === "verify" ? 1400 : 520) / SPEED;
     const t = setTimeout(() => setShown((n) => n + 1), delay);
     return () => clearTimeout(t);
-  }, [playing, shown, steps, speed, run]);
+  }, [playing, shown, steps, run]);
 
   const { counts, errors, active } = useMemo(() => {
     const c = Object.fromEntries(SYSTEM_ORDER.map((s) => [s, 0])) as Record<SystemId, number>;
@@ -138,6 +146,25 @@ export default function App() {
     [runs],
   );
 
+  // A red scorecard cell asks for one specific run: apply it once that agent's runs for that case are loaded.
+  useEffect(() => {
+    if (!focus || !runs.length) return;
+    if (runs[0].scenario_id !== focus.scenario || runs[0].model_requested !== focus.agent) return;
+    const i = Math.max(0, runs.findIndex((r) => r.run_index === focus.run));
+    setRunIdx(i);
+    setShown(runs[i].steps.length);
+    setPlaying(false);
+    setTab("checks");
+    setFocus(null);
+  }, [focus, runs]);
+
+  const openFail = (a: string, sc: string, r: number) => {
+    setAgent(a);
+    setScenarioId(sc);
+    setFocus({ agent: a, scenario: sc, run: r });
+    document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
+  };
+
   const callsShown = steps.slice(0, shown).filter((s) => s.kind === "call").length;
 
   return (
@@ -149,103 +176,91 @@ export default function App() {
             {theme === "dark" ? "Light" : "Dark"}
           </button>
         </div>
-        <section className="mt-8 sm:mt-12" data-testid="hero">
-          <p className="text-[14px] text-ink-2">
-            <span className="font-semibold text-ink">Joy Khera</span>. I support AML case management software at Deloitte and co-founded FundFlow.
+        <section className="mt-6 sm:mt-10" data-testid="hero">
+          <p className="text-[13.5px] text-ink-2">
+            <span className="font-semibold text-ink">Joy Khera</span> · AML case management support at Deloitte · co-founder, FundFlow
           </p>
-          <h1 className="font-serif text-[30px] sm:text-[40px] leading-[1.1] font-semibold tracking-tight mt-2 max-w-[900px]">
-            I built a fake bank full of the traps that trip up AML investigations, and sent AI agents through it.
+          <h1 className="font-serif text-[30px] sm:text-[42px] leading-[1.08] font-semibold tracking-tight mt-2 max-w-[860px]">
+            I built a fake bank full of AML traps and sent AI agents through it.
           </h1>
-          {card && (
-            <p className="text-[17px] mt-3 text-ink-2" data-testid="headline">
-              <span className="text-ink font-semibold">{headline(card)}</span>
-            </p>
-          )}
-          <div className="mt-5">
-            {card ? (
-              <Scorecard
-                card={card}
-                onAgent={(id) => {
-                  setAgent(id);
-                  document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
-                }}
-              />
-            ) : (
-              <p className="text-ink-3 text-sm">Loading results…</p>
-            )}
+          <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-x-10 gap-y-6 items-start">
+            <TrapMap hot={hot} onHot={setHot} />
+            <div>
+              {card ? (
+                <>
+                  <p className="font-serif text-[22px] sm:text-[24px] font-semibold leading-tight mb-3" data-testid="headline">{headline(card)}</p>
+                  <Scorecard
+                    card={card}
+                    hot={hot}
+                    onHot={setHot}
+                    onAgent={(id) => {
+                      setAgent(id);
+                      document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    onFail={openFail}
+                  />
+                  <p className="text-[12px] text-ink-3 mt-2">3 runs per case. Click a red cell to watch the run where it broke.</p>
+                </>
+              ) : (
+                <p className="text-ink-3 text-sm">Loading results…</p>
+              )}
+            </div>
           </div>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
             <a href="https://www.linkedin.com/in/joy-khera" className="rounded-full bg-ink text-bg px-4 py-2 font-medium">
               I want to build this at Arva. Let&apos;s talk
             </a>
-            <a href="#demo" className="underline underline-offset-4">Watch any run</a>
-            <a href="https://github.com/joykhera/aml-investigation-agent" className="underline underline-offset-4">Code</a>
+            <a href="#demo" className="underline underline-offset-4">Watch a run</a>
+            <a href={REPO} className="underline underline-offset-4">Code</a>
           </div>
           {process.env.NEXT_PUBLIC_LOOM_ID && (
             <div className="mt-6 max-w-[640px] aspect-video rounded-md overflow-hidden border border-line">
               <iframe src={`https://www.loom.com/embed/${process.env.NEXT_PUBLIC_LOOM_ID}`} className="w-full h-full" allowFullScreen title="Walkthrough video" />
             </div>
           )}
-          {card && (
-            <p className="text-[12px] text-ink-3 mt-3 max-w-[820px]">
-              Each cell: how many recorded runs passed. Agents ran as shipped CLIs against the same mock bank over MCP, same tools and instructions,
-              no API keys. Synthetic data. Pass/fail checks were committed before any run.
-            </p>
-          )}
         </section>
       </header>
 
       <main className="max-w-[1240px] mx-auto px-4 sm:px-6 pb-16">
-        <h2 className="font-serif text-[26px] font-semibold mt-6" id="demo">Watch any run</h2>
-        <p className="text-[14.5px] text-ink-2 mt-1 max-w-[720px]">
-          Pick an agent and a case. Click any claim in the case file to see the record it came from.
-        </p>
-        {card && (
-          <div className="flex flex-wrap gap-1.5 mt-3 mb-4" role="tablist" aria-label="Agents">
-            {card.agents.map((a) => (
-              <button
-                key={a.id}
-                role="tab"
-                aria-selected={a.id === agent}
-                data-agent={a.id}
-                onClick={() => setAgent(a.id)}
-                className={cx("text-[13px] px-3 py-1.5 rounded-full border", a.id === agent ? "border-ink bg-ink text-bg" : "border-line hover:bg-panel-2")}
-              >
-                {a.label}
-              </button>
-            ))}
-          </div>
-        )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" role="tablist" aria-label="Cases">
-          {scenarios.map((s) => {
-            const sel = s.id === scenarioId;
-            return (
+        <h2 className="font-serif text-[26px] font-semibold mt-10 scroll-mt-4" id="demo">Watch a run</h2>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px]">
+          {card && (
+            <div className="flex flex-wrap gap-1" role="tablist" aria-label="Agents">
+              {card.agents.map((a) => (
+                <button
+                  key={a.id}
+                  role="tab"
+                  aria-selected={a.id === agent}
+                  data-agent={a.id}
+                  onClick={() => setAgent(a.id)}
+                  className={cx("px-3 py-1.5 rounded-full border", a.id === agent ? "border-ink bg-ink text-bg" : "border-line hover:bg-panel-2")}
+                >
+                  {a.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <span className="text-line hidden sm:inline" aria-hidden>|</span>
+          <div className="flex flex-wrap gap-1" role="tablist" aria-label="Cases">
+            {scenarios.map((s) => (
               <button
                 key={s.id}
                 role="tab"
-                aria-selected={sel}
+                aria-selected={s.id === scenarioId}
                 onClick={() => setScenarioId(s.id)}
                 data-scenario={s.id}
-                className={cx(
-                  "text-left rounded-lg border px-3.5 py-3 transition-colors",
-                  sel ? "border-ink bg-panel shadow-[0_1px_0_var(--ink)]" : "border-line bg-panel/60 hover:bg-panel",
-                )}
+                title={`${s.title}. ${s.tagline}`}
+                className={cx("px-3 py-1.5 rounded-full border", s.id === scenarioId ? "border-ink bg-ink text-bg" : "border-line hover:bg-panel-2")}
               >
-                <div className="font-mono text-[11px] text-ink-3">
-                  {s.alert.alert_id}{s.offline.length ? " · system down" : ""}{index.length > 0 && !recorded.has(s.id) ? " · not recorded yet" : ""}
-                </div>
-                <div className="font-semibold text-[14.5px] mt-1 leading-snug">{s.title}</div>
-                <div className="text-[12.5px] text-ink-2 mt-0.5">{s.tagline}</div>
+                {CASE_NAME[s.id] ?? s.title}
+                {index.length > 0 && !recorded.has(s.id) ? " (not recorded)" : ""}
               </button>
-            );
-          })}
+            ))}
+          </div>
         </div>
-
-        <div className="mt-4 rounded-lg border border-line bg-panel px-4 py-3 text-[13px] flex flex-wrap gap-x-6 gap-y-1">
-          <span><span className="text-ink-3">Rule</span> {scenario.alert.rule}</span>
-          <span><span className="text-ink-3">Account</span> <span className="font-mono">{scenario.alert.account_number}</span> “{scenario.alert.account_holder_name}”</span>
-          <span><span className="text-ink-3">Window</span> {scenario.alert.window.from} to {scenario.alert.window.to}</span>
-        </div>
+        <p className="mt-2 font-mono text-[11.5px] text-ink-3">
+          {scenario.alert.alert_id} · {scenario.alert.rule} · {scenario.alert.account_number} “{scenario.alert.account_holder_name}”
+        </p>
 
         <div className="mt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-4">
           {/* Left: the investigation */}
@@ -278,11 +293,6 @@ export default function App() {
                 >
                   {playing ? "Pause" : done ? "▶ Watch it work" : "Play"}
                 </button>
-                {SPEEDS.map((s) => (
-                  <button key={s} onClick={() => setSpeed(s)} className={cx("text-[12px] px-2 py-1 rounded", speed === s ? "bg-panel-2 font-semibold" : "text-ink-3")}>
-                    {s}×
-                  </button>
-                ))}
                 <button
                   onClick={() => {
                     setShown(steps.length);
@@ -378,8 +388,7 @@ export default function App() {
           </section>
         </div>
 
-        <Walkthrough />
-        <Decisions />
+        <Receipts />
         <FirstMonth />
       </main>
 
