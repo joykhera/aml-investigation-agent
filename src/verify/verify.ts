@@ -27,7 +27,7 @@ export interface Verification {
 }
 
 // Values of enumerated fields prove nothing on their own ("p2p" appears in dozens of records).
-const GENERIC = new Set(["in", "out", "usd", "us", "p2p", "ach", "card", "bill_pay", "wire_domestic", "wire_international", "low", "medium", "high", "payroll", "pos purchase"]);
+const GENERIC = new Set(["in", "out", "usd", "us", "p2p", "ach", "card", "bill_pay", "wire_domestic", "wire_international", "cash", "low", "medium", "high", "payroll", "pos purchase"]);
 
 const squash = (s: string) => s.toLowerCase().replace(/\\"/g, '"').replace(/\s+/g, " ").trim();
 

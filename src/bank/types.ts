@@ -36,6 +36,8 @@ export interface Customer {
   kyc_last_refreshed: string;
   accounts: { account_number: string; type: string; opened: string }[];
   alternate_ids: { system: string; id: string }[];
+  related_parties?: { customer_id: string; relationship: string }[];
+  notes?: string;
 }
 
 export interface Transaction {
@@ -45,7 +47,7 @@ export interface Transaction {
   direction: "in" | "out";
   amount_minor: number; // cents, as stored by the core system
   currency: string;
-  channel: "ach" | "p2p" | "wire_domestic" | "wire_international" | "card" | "bill_pay";
+  channel: "ach" | "p2p" | "wire_domestic" | "wire_international" | "card" | "bill_pay" | "cash";
   counterparty_name: string; // free text, as captured at payment time
   counterparty_country: string;
   memo: string;
@@ -100,4 +102,5 @@ export interface CaseScenario {
   alert: Alert;
   offline: SystemId[]; // systems that are down for this run
   variantOf?: string;
+  hard?: boolean; // added in the second, harder round; expectations committed before its first run
 }
