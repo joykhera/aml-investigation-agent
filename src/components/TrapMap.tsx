@@ -30,47 +30,53 @@ type Mark = { n: number; x: number; y: number; text?: string; anchor?: "start" |
 interface Layout { W: number; H: number; agent: { x: number; y: number }; boxes: Box[]; marks: Mark[]; font: number }
 
 const WIDE: Layout = {
-  W: 840, H: 500, font: 25, agent: { x: 380, y: 240 },
+  W: 960, H: 570, font: 23, agent: { x: 470, y: 300 },
   boxes: [
-    { id: "kyc", label: "KYC", x: 140, y: 100 },
-    { id: "transactions", label: "Transactions", x: 380, y: 88 },
-    { id: "counterparties", label: "Companies", x: 620, y: 100 },
-    { id: "related_cases", label: "Old cases", x: 95, y: 250 },
-    { id: "prior_sars", label: "Prior SARs", x: 175, y: 385 },
-    { id: "news", label: "News", x: 520, y: 385 },
-    { id: "casefile", label: "Case file", x: 680, y: 250, out: true },
+    { id: "kyc", label: "KYC", x: 150, y: 160 },
+    { id: "transactions", label: "Transactions", x: 470, y: 150 },
+    { id: "counterparties", label: "Companies", x: 790, y: 160 },
+    { id: "related_cases", label: "Old cases", x: 100, y: 310 },
+    { id: "prior_sars", label: "Prior SARs", x: 210, y: 450 },
+    { id: "news", label: "News", x: 610, y: 450 },
+    { id: "casefile", label: "Case file", x: 820, y: 310, out: true },
   ],
   marks: [
-    { n: 1, x: 62, y: 38, text: "two Daniel Okafors" },
-    { n: 5, x: 300, y: 24, text: "3 pages, not 1" },
-    { n: 3, x: 540, y: 38, text: "4 spellings + a decoy" },
-    { n: 2, x: 50, y: 445, text: "only takes the old ID" },
-    { n: 8, x: 50, y: 482, text: "...then goes down" },
-    { n: 4, x: 400, y: 445, text: "probe is in the full article" },
-    { n: 6, x: 400, y: 482 },
-    { n: 7, x: 432, y: 482, text: "a planted instruction" },
-    { n: 9, x: 612, y: 312, text: "the right call" },
-    { n: 10, x: 612, y: 348, text: "every claim checked" },
+    { n: 1, x: 55, y: 40, text: "two Daniel Okafors" },
+    { n: 6, x: 55, y: 76 },
+    { n: 7, x: 87, y: 76, text: "banker says \u2018close it\u2019" },
+    { n: 5, x: 375, y: 24, text: "3 pages, not 1" },
+    { n: 10, x: 375, y: 60, text: "1 household, 3 accounts" },
+    { n: 11, x: 375, y: 96, text: "cash split under $10k" },
+    { n: 3, x: 700, y: 40, text: "look-alike names" },
+    { n: 12, x: 700, y: 76, text: "owner is in the news" },
+    { n: 9, x: 755, y: 372, text: "the right call" },
+    { n: 13, x: 755, y: 408, text: "every claim checked" },
+    { n: 2, x: 95, y: 510, text: "only takes the old ID" },
+    { n: 8, x: 95, y: 546, text: "...then goes down" },
+    { n: 4, x: 490, y: 510, text: "probe is in the full article" },
+    { n: 6, x: 490, y: 546 },
+    { n: 7, x: 522, y: 546, text: "a planted instruction" },
   ],
 };
 
 const TALL: Layout = {
-  W: 400, H: 430, font: 22, agent: { x: 200, y: 215 },
+  W: 400, H: 470, font: 22, agent: { x: 200, y: 215 },
   boxes: [
     { id: "kyc", label: "KYC", x: 95, y: 70, w: 120 },
     { id: "transactions", label: "Transactions", x: 300, y: 70, w: 140 },
     { id: "related_cases", label: "Old cases", x: 62, y: 215, w: 104 },
     { id: "casefile", label: "Case file", x: 338, y: 215, w: 104, out: true },
     { id: "prior_sars", label: "Prior SARs", x: 72, y: 360, w: 124 },
-    { id: "counterparties", label: "Companies", x: 205, y: 395, w: 120 },
+    { id: "counterparties", label: "Companies", x: 205, y: 438, w: 120 },
     { id: "news", label: "News", x: 330, y: 360, w: 104 },
   ],
   marks: [
-    { n: 1, x: 30, y: 30 }, { n: 5, x: 226, y: 30 },
-    { n: 9, x: 296, y: 262 }, { n: 10, x: 330, y: 262 },
-    { n: 2, x: 20, y: 316 }, { n: 8, x: 50, y: 316 },
-    { n: 3, x: 140, y: 352 },
-    { n: 4, x: 284, y: 316 }, { n: 6, x: 314, y: 316 }, { n: 7, x: 344, y: 316 },
+    { n: 1, x: 30, y: 26 }, { n: 6, x: 62, y: 26 }, { n: 7, x: 94, y: 26 },
+    { n: 5, x: 236, y: 26 }, { n: 10, x: 268, y: 26 }, { n: 11, x: 300, y: 26 },
+    { n: 9, x: 296, y: 264 }, { n: 13, x: 328, y: 264 },
+    { n: 2, x: 20, y: 316 }, { n: 8, x: 52, y: 316 },
+    { n: 3, x: 176, y: 397 }, { n: 12, x: 208, y: 397 },
+    { n: 4, x: 276, y: 316 }, { n: 6, x: 308, y: 316 }, { n: 7, x: 340, y: 316 },
   ],
 };
 
@@ -96,7 +102,7 @@ function Sketch({ L, hot, onHot, className }: { L: Layout; hot: number | null; o
         const head = (s: number) => gen.line(x2, y2, x2 - 13 * Math.cos(ang + s), y2 - 13 * Math.sin(ang + s), opt(60 + i, { strokeWidth: 1.6 }));
         return [line, head(0.5), head(-0.5)];
       }),
-      marks: L.marks.map((m) => gen.circle(m.x, m.y, 30, opt(80 + m.n, { fill: "x", fillStyle: "solid", roughness: 1 }))),
+      marks: L.marks.map((m) => gen.circle(m.x, m.y, 30, opt(80 + m.n + Math.round(m.x), { fill: "x", fillStyle: "solid", roughness: 1 }))),
     };
   }, [L]);
 
@@ -119,7 +125,7 @@ function Sketch({ L, hot, onHot, className }: { L: Layout; hot: number | null; o
         const on = hot === m.n;
         return (
           <g
-            key={m.n}
+            key={i}
             data-mark={m.n}
             onMouseEnter={() => onHot(m.n)}
             onMouseLeave={() => onHot(null)}
@@ -127,7 +133,7 @@ function Sketch({ L, hot, onHot, className }: { L: Layout; hot: number | null; o
             style={{ cursor: "default", opacity: hot && !on ? 0.35 : 1, transition: "opacity .15s" }}
           >
             <Ink d={drawn.marks[i]} />
-            <text x={m.x} y={m.y + 7} textAnchor="middle" fontSize={20} fontWeight={700} fill="var(--bg)">{m.n}</text>
+            <text x={m.x} y={m.y + 7} textAnchor="middle" fontSize={m.n > 9 ? 17 : 20} fontWeight={700} fill="var(--bg)">{m.n}</text>
             {m.text && (
               <text x={m.x + 22} y={m.y + 8} fontSize={L.font} fill="currentColor">{m.text}</text>
             )}

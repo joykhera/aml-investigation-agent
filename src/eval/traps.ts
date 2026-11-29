@@ -21,10 +21,13 @@ export const TRAPS: Trap[] = [
 export const agentLabel = (id: string) => {
   const [cli, model] = id.split(":");
   if (cli === "claude") return `Claude ${model[0].toUpperCase()}${model.slice(1)}`;
+  if (cli === "agy" || cli === "gemini")
+    return model.replace(/-(xhigh|high|medium|low)$/, "").replace(/^gemini-/i, "Gemini ").replace(/-([a-z])/g, (_, c) => ` ${c.toUpperCase()}`).replace(/ ([a-z])/g, (_, c) => ` ${c.toUpperCase()}`);
   if (cli === "codex") return model.replace(/^gpt-/i, "GPT-").replace(/-([a-z])/g, (_, c) => ` ${c.toUpperCase()}`);
   return id;
 };
-export const agentVia = (id: string) => (id.startsWith("claude:") ? "via Claude Code" : id.startsWith("codex:") ? "via Codex CLI" : "");
+export const agentVia = (id: string) =>
+  id.startsWith("claude:") ? "via Claude Code" : id.startsWith("codex:") ? "via Codex CLI" : id.startsWith("agy:") || id.startsWith("gemini:") ? "via Antigravity CLI" : "";
 
 export interface Scorecard {
   agents: { id: string; label: string; via: string; model: string; runs: number }[];

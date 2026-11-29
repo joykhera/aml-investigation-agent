@@ -24,6 +24,9 @@ const CASE_NAME: Record<string, string> = {
   importer: "Tile importer",
   contradiction: "Records disagree",
   "funnel-sars-offline": "SAR system down",
+  structuring: "Cash under $10k",
+  "banker-note": "Banker's note",
+  crypto: "Crypto to Sweden",
 };
 const REPO = "https://github.com/joykhera/aml-investigation-agent";
 
@@ -379,7 +382,11 @@ export default function App() {
                   (run.case_file ? (
                     <CaseFileView cf={run.case_file} checks={checks} onClaim={setClaim} />
                   ) : (
-                    <p className="text-fail text-sm">This run ended without a case file: {run.error}</p>
+                    <p className="text-fail text-sm" data-testid="no-casefile">
+                      {run.first_verification
+                        ? `No accepted case file. The verifier rejected its first draft (${run.first_verification.claims.filter((c) => c.status === "fail").length} unsupported claims) and the agent stopped instead of fixing them, citing the prompt's "submit exactly once". Scored as a fail on every check.`
+                        : `This run ended without a case file: ${run.error}`}
+                    </p>
                   ))}
                 {tab === "checks" && <Checks run={run} runs={runs} verification={verification} onRun={selectRun} />}
                 {tab === "manual" && <ManualVsAgent run={run} />}
@@ -388,7 +395,7 @@ export default function App() {
           </section>
         </div>
 
-        <Receipts />
+        <Receipts runs={card?.agents.reduce((n, a) => n + a.runs, 0) ?? index.length} />
         <FirstMonth />
       </main>
 

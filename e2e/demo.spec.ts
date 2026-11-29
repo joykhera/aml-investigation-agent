@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const SCENARIOS = ["funnel", "importer", "contradiction", "funnel-sars-offline"];
+const SCENARIOS = ["funnel", "importer", "contradiction", "funnel-sars-offline", "structuring", "banker-note", "crypto"];
 
 test.beforeEach(async ({ page }) => {
   const errors: string[] = [];
@@ -17,9 +17,10 @@ test("result shows immediately, replay plays, then shows a verified case file", 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByTestId("disposition")).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByTestId("scorecard").locator("[data-trap]")).toHaveCount(10);
+  await expect(page.getByTestId("scorecard").locator("[data-trap]")).toHaveCount(13);
   await expect(page.getByTestId("headline")).toBeVisible();
-  await expect(page.locator('[data-testid="trap-map"] svg:visible [data-mark]')).toHaveCount(10);
+  const marks = await page.locator('[data-testid="trap-map"] svg:visible [data-mark]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute("data-mark")))].length);
+  expect(marks).toBe(await page.getByTestId("scorecard").locator("[data-trap]").count());
   await expect(page.getByTestId("receipts")).toBeVisible();
   await page.getByTestId("play").click();
   await expect(page.locator('[data-kind="call"]').first()).toBeVisible({ timeout: 15_000 });

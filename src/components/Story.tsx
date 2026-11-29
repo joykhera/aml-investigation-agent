@@ -1,19 +1,19 @@
 // The human parts of the page, kept short: how I built it so the results can be trusted, and where I'd start at Arva.
 const REPO = "https://github.com/joykhera/aml-investigation-agent";
 
-const RECEIPTS: { big: string; line: string; sub: string; href?: string }[] = [
+const receipts = (runs: number): { big: string; line: string; sub: string; href?: string }[] => [
   { big: "0", line: "models grading models", sub: "Code re-reads every quote and redoes every sum." },
   { big: "1st", line: "checks before runs", sub: "Pass/fail rules committed before any agent ran.", href: `${REPO}/blob/main/src/eval/expectations.ts` },
   { big: "1", line: "bug in my own bank", sub: "Found it in the logs. Threw out every run before the fix." },
-  { big: "48", line: "runs, all shown", sub: "Same tools, same prompt, real CLIs. No cherry-picking." },
+  { big: String(runs), line: "runs, all shown", sub: "Same tools, same prompt, real CLIs. No cherry-picking." },
 ];
 
-export function Receipts() {
+export function Receipts({ runs }: { runs: number }) {
   return (
     <section className="mt-16" data-testid="receipts">
       <h2 className="font-serif text-[24px] font-semibold">Why you can trust the scorecard</h2>
       <div className="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {RECEIPTS.map((r) => {
+        {receipts(runs).map((r) => {
           const body = (
             <>
               <div className="text-[44px] leading-none text-accent" style={{ fontFamily: "var(--font-hand)", fontWeight: 700 }}>{r.big}</div>

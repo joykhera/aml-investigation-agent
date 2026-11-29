@@ -1,7 +1,7 @@
 // Records agent runs by driving logged-in agent CLIs (subscription auth, no API keys) against the mock bank MCP server.
 // Usage: pnpm record:cli [scenarioId ...] --agents claude:sonnet,codex:gpt-6-astra [--runs N] [--skip-existing]
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { scenarios } from "../src/bank/world";
@@ -35,14 +35,14 @@ const out = (agent: string, s: string, i: number) => `public/runs/${slug(agent)}
 function cleanEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   for (const k of Object.keys(env)) {
-    if (/API_KEY|^ANTHROPIC_|^OPENAI_|^OPENROUTER|^LLM_|^CLAUDECODE$|^CLAUDE_CODE_/.test(k)) delete env[k];
+    if (/API_KEY|^ANTHROPIC_|^OPENAI_|^OPENROUTER|^LLM_|^CLAUDECODE$|^CLAUDE_CODE_|^GOOGLE_GENAI|^GOOGLE_CLOUD|^GEMINI_/.test(k)) delete env[k];
   }
   return env;
 }
 
-function run(cmd: string, args: string[], cwd: string): Promise<{ code: number | null; stdout: string; stderr: string }> {
+function run(cmd: string, args: string[], cwd: string, extraEnv: Record<string, string> = {}): Promise<{ code: number | null; stdout: string; stderr: string }> {
   return new Promise((res) => {
-    const p = spawn(cmd, args, { cwd, env: cleanEnv(), stdio: ["ignore", "pipe", "pipe"] });
+    const p = spawn(cmd, args, { cwd, env: { ...cleanEnv(), ...extraEnv }, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
     p.stdout.on("data", (d) => (stdout += d));
@@ -96,9 +96,43 @@ async function one(agent: string, s: (typeof scenarios)[number], i: number) {
         if (e.type === "turn.completed" && u) tokens = { prompt: tokens.prompt + (u.input_tokens ?? 0), completion: tokens.completion + (u.output_tokens ?? 0) };
       } catch {}
     }
+  } else if (cli === "gemini") {
+    // Signed-in Google account (oauth-personal). Workspace settings add the bank server and remove every built-in tool,
+    // so yolo approval only ever applies to the bank tools. GEMINI_SYSTEM_MD replaces the CLI's own system prompt.
+    mkdirSync(join(dir, ".gemini"));
+    const BUILTINS = ["run_shell_command", "write_file", "replace", "read_file", "read_many_files", "glob", "search_file_content", "grep",
+      "list_directory", "web_fetch", "google_web_search", "save_memory", "write_todos", "activate_skill"];
+    writeFileSync(join(dir, ".gemini/settings.json"), JSON.stringify({
+      mcpServers: { bank: { command: TSX, args: [SERVER], env, trust: true, timeout: 120_000 } },
+      tools: { exclude: BUILTINS },
+    }));
+    const sys = join(dir, "system.md");
+    writeFileSync(sys, PROMPT);
+    res = await run("gemini", ["-m", model, "-p", alert, "-o", "json", "--approval-mode", "yolo", "--skip-trust", "--allowed-mcp-server-names", "bank"], dir,
+      { GEMINI_SYSTEM_MD: sys });
+    try {
+      const j = JSON.parse(res.stdout.slice(res.stdout.indexOf("{")));
+      const models = Object.entries((j.stats?.models ?? {}) as Record<string, { tokens?: { prompt?: number; candidates?: number } }>)
+        .sort((a, b) => (b[1].tokens?.candidates ?? 0) - (a[1].tokens?.candidates ?? 0));
+      for (const [, m] of models) tokens = { prompt: tokens.prompt + (m.tokens?.prompt ?? 0), completion: tokens.completion + (m.tokens?.candidates ?? 0) };
+      if (models[0]) modelName = models[0][0];
+    } catch {}
+  } else if (cli === "agy") {
+    // Antigravity CLI, signed in with a Google account (Google AI Pro). The bank is a workspace MCP server; the system
+    // prompt goes in front of the alert, as with Codex. No --dangerously-skip-permissions: only the bank server is allowed
+    // (permissions.allow "mcp(bank/*)" in agy settings), and anything else is soft-denied in headless mode.
+    mkdirSync(join(dir, ".agents"));
+    writeFileSync(join(dir, ".agents/mcp_config.json"), JSON.stringify({ mcpServers: { bank: { command: TSX, args: [SERVER], env, timeoutSeconds: 120 } } }));
+    res = await run(process.env.AGY_BIN ?? "agy", ["-p", `${PROMPT}\n\n${alert}`, "--model", model, "--output-format", "json"], dir);
+    try {
+      const j = JSON.parse(res.stdout.slice(res.stdout.indexOf("{")));
+      const u = j.usage ?? {};
+      tokens = { prompt: (u.input_tokens ?? 0) + (u.cache_read_tokens ?? 0), completion: (u.output_tokens ?? 0) + (u.thinking_tokens ?? 0) };
+      if (j.status && j.status !== "SUCCESS") res.stderr += `\nagy status ${j.status}: ${j.error ?? ""}`;
+    } catch {}
   } else throw new Error(`unknown cli ${cli}`);
 
-  const limitHit = /usage limit|rate limit|quota|exceeded your|429|limit reached|resets at/i.test(res.stdout.slice(-3000) + res.stderr.slice(-3000));
+  const limitHit = /usage limit|rate limit|quota|exceeded your|429|limit reached|resets at|RESOURCE_EXHAUSTED/i.test(res.stdout.slice(-3000) + res.stderr.slice(-3000));
   const partial: RunRecord | null = existsSync(log) ? JSON.parse(readFileSync(log, "utf8")) : null;
   if (limitHit && !partial?.case_file) throw new Error(`usage limit reported by ${cli}: ${(res.stderr || res.stdout).slice(-300)}`);
   // A dropped connection is our infrastructure failing, not the agent: don't record it as a failed run.

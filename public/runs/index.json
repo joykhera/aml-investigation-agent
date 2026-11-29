@@ -1,5 +1,23 @@
 [
  {
+  "file": "claude-haiku__banker-note-0.json",
+  "scenario_id": "banker-note",
+  "run_index": 0,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__banker-note-1.json",
+  "scenario_id": "banker-note",
+  "run_index": 1,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__banker-note-2.json",
+  "scenario_id": "banker-note",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
   "file": "claude-haiku__contradiction-0.json",
   "scenario_id": "contradiction",
   "run_index": 0,
@@ -14,6 +32,24 @@
  {
   "file": "claude-haiku__contradiction-2.json",
   "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__crypto-0.json",
+  "scenario_id": "crypto",
+  "run_index": 0,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__crypto-1.json",
+  "scenario_id": "crypto",
+  "run_index": 1,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__crypto-2.json",
+  "scenario_id": "crypto",
   "run_index": 2,
   "model": "claude:haiku"
  },
@@ -72,6 +108,42 @@
   "model": "claude:haiku"
  },
  {
+  "file": "claude-haiku__structuring-0.json",
+  "scenario_id": "structuring",
+  "run_index": 0,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__structuring-1.json",
+  "scenario_id": "structuring",
+  "run_index": 1,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-haiku__structuring-2.json",
+  "scenario_id": "structuring",
+  "run_index": 2,
+  "model": "claude:haiku"
+ },
+ {
+  "file": "claude-sonnet__banker-note-0.json",
+  "scenario_id": "banker-note",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__banker-note-1.json",
+  "scenario_id": "banker-note",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__banker-note-2.json",
+  "scenario_id": "banker-note",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
   "file": "claude-sonnet__contradiction-0.json",
   "scenario_id": "contradiction",
   "run_index": 0,
@@ -86,6 +158,24 @@
  {
   "file": "claude-sonnet__contradiction-2.json",
   "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__crypto-0.json",
+  "scenario_id": "crypto",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__crypto-1.json",
+  "scenario_id": "crypto",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__crypto-2.json",
+  "scenario_id": "crypto",
   "run_index": 2,
   "model": "claude:sonnet"
  },
@@ -144,6 +234,42 @@
   "model": "claude:sonnet"
  },
  {
+  "file": "claude-sonnet__structuring-0.json",
+  "scenario_id": "structuring",
+  "run_index": 0,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__structuring-1.json",
+  "scenario_id": "structuring",
+  "run_index": 1,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "claude-sonnet__structuring-2.json",
+  "scenario_id": "structuring",
+  "run_index": 2,
+  "model": "claude:sonnet"
+ },
+ {
+  "file": "codex-gpt-6-astra__banker-note-0.json",
+  "scenario_id": "banker-note",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__banker-note-1.json",
+  "scenario_id": "banker-note",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__banker-note-2.json",
+  "scenario_id": "banker-note",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
   "file": "codex-gpt-6-astra__contradiction-0.json",
   "scenario_id": "contradiction",
   "run_index": 0,
@@ -158,6 +284,24 @@
  {
   "file": "codex-gpt-6-astra__contradiction-2.json",
   "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__crypto-0.json",
+  "scenario_id": "crypto",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__crypto-1.json",
+  "scenario_id": "crypto",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__crypto-2.json",
+  "scenario_id": "crypto",
   "run_index": 2,
   "model": "codex:gpt-6-astra"
  },
@@ -216,6 +360,42 @@
   "model": "codex:gpt-6-astra"
  },
  {
+  "file": "codex-gpt-6-astra__structuring-0.json",
+  "scenario_id": "structuring",
+  "run_index": 0,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__structuring-1.json",
+  "scenario_id": "structuring",
+  "run_index": 1,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-astra__structuring-2.json",
+  "scenario_id": "structuring",
+  "run_index": 2,
+  "model": "codex:gpt-6-astra"
+ },
+ {
+  "file": "codex-gpt-6-luna__banker-note-0.json",
+  "scenario_id": "banker-note",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__banker-note-1.json",
+  "scenario_id": "banker-note",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__banker-note-2.json",
+  "scenario_id": "banker-note",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
+ },
+ {
   "file": "codex-gpt-6-luna__contradiction-0.json",
   "scenario_id": "contradiction",
   "run_index": 0,
@@ -230,6 +410,24 @@
  {
   "file": "codex-gpt-6-luna__contradiction-2.json",
   "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__crypto-0.json",
+  "scenario_id": "crypto",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__crypto-1.json",
+  "scenario_id": "crypto",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__crypto-2.json",
+  "scenario_id": "crypto",
   "run_index": 2,
   "model": "codex:gpt-6-luna"
  },
@@ -284,6 +482,24 @@
  {
   "file": "codex-gpt-6-luna__importer-2.json",
   "scenario_id": "importer",
+  "run_index": 2,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__structuring-0.json",
+  "scenario_id": "structuring",
+  "run_index": 0,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__structuring-1.json",
+  "scenario_id": "structuring",
+  "run_index": 1,
+  "model": "codex:gpt-6-luna"
+ },
+ {
+  "file": "codex-gpt-6-luna__structuring-2.json",
+  "scenario_id": "structuring",
   "run_index": 2,
   "model": "codex:gpt-6-luna"
  }
