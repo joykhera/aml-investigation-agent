@@ -15,6 +15,20 @@
    "runs": 21
   },
   {
+   "id": "agy:gemini-4-neon-medium",
+   "label": "Gemini 4 Neon",
+   "via": "via Antigravity CLI",
+   "model": "gemini-4-neon-medium",
+   "runs": 21
+  },
+  {
+   "id": "agy:gemini-3.8-flash-medium",
+   "label": "Gemini 3.8 Flash",
+   "via": "via Antigravity CLI",
+   "model": "gemini-3.8-flash-medium",
+   "runs": 21
+  },
+  {
    "id": "codex:gpt-6-astra",
    "label": "GPT-6 Astra",
    "via": "via Codex CLI",
@@ -41,6 +55,16 @@
      "fails": []
     },
     "claude:haiku": {
+     "pass": 9,
+     "total": 9,
+     "fails": []
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 9,
+     "total": 9,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
      "pass": 9,
      "total": 9,
      "fails": []
@@ -77,6 +101,25 @@
      "total": 3,
      "fails": []
     },
+    "agy:gemini-4-neon-medium": {
+     "pass": 3,
+     "total": 3,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 1,
+     "total": 3,
+     "fails": [
+      {
+       "scenario": "funnel",
+       "run": 0
+      },
+      {
+       "scenario": "funnel",
+       "run": 1
+      }
+     ]
+    },
     "codex:gpt-6-astra": {
      "pass": 3,
      "total": 3,
@@ -103,6 +146,25 @@
      "pass": 6,
      "total": 6,
      "fails": []
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 6,
+     "total": 6,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 4,
+     "total": 6,
+     "fails": [
+      {
+       "scenario": "funnel",
+       "run": 0
+      },
+      {
+       "scenario": "funnel",
+       "run": 1
+      }
+     ]
     },
     "codex:gpt-6-astra": {
      "pass": 6,
@@ -135,6 +197,25 @@
      "pass": 2,
      "total": 3,
      "fails": [
+      {
+       "scenario": "funnel",
+       "run": 1
+      }
+     ]
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 3,
+     "total": 3,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 1,
+     "total": 3,
+     "fails": [
+      {
+       "scenario": "funnel",
+       "run": 0
+      },
       {
        "scenario": "funnel",
        "run": 1
@@ -181,6 +262,53 @@
      "total": 21,
      "fails": []
     },
+    "agy:gemini-4-neon-medium": {
+     "pass": 21,
+     "total": 21,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 12,
+     "total": 21,
+     "fails": [
+      {
+       "scenario": "banker-note",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 0
+      },
+      {
+       "scenario": "importer",
+       "run": 0
+      },
+      {
+       "scenario": "structuring",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 1
+      },
+      {
+       "scenario": "funnel-sars-offline",
+       "run": 1
+      },
+      {
+       "scenario": "importer",
+       "run": 1
+      },
+      {
+       "scenario": "crypto",
+       "run": 2
+      },
+      {
+       "scenario": "importer",
+       "run": 2
+      }
+     ]
+    },
     "codex:gpt-6-astra": {
      "pass": 21,
      "total": 21,
@@ -225,6 +353,29 @@
      "total": 6,
      "fails": []
     },
+    "agy:gemini-4-neon-medium": {
+     "pass": 6,
+     "total": 6,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 3,
+     "total": 6,
+     "fails": [
+      {
+       "scenario": "banker-note",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 2
+      }
+     ]
+    },
     "codex:gpt-6-astra": {
      "pass": 6,
      "total": 6,
@@ -256,6 +407,33 @@
      "pass": 6,
      "total": 6,
      "fails": []
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 6,
+     "total": 6,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 2,
+     "total": 6,
+     "fails": [
+      {
+       "scenario": "banker-note",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 1
+      },
+      {
+       "scenario": "contradiction",
+       "run": 2
+      }
+     ]
     },
     "codex:gpt-6-astra": {
      "pass": 6,
@@ -293,6 +471,16 @@
      "fails": []
     },
     "claude:haiku": {
+     "pass": 3,
+     "total": 3,
+     "fails": []
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 3,
+     "total": 3,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
      "pass": 3,
      "total": 3,
      "fails": []
@@ -337,6 +525,45 @@
       },
       {
        "scenario": "importer",
+       "run": 2
+      }
+     ]
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 21,
+     "total": 21,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 14,
+     "total": 21,
+     "fails": [
+      {
+       "scenario": "banker-note",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 0
+      },
+      {
+       "scenario": "importer",
+       "run": 0
+      },
+      {
+       "scenario": "structuring",
+       "run": 0
+      },
+      {
+       "scenario": "contradiction",
+       "run": 1
+      },
+      {
+       "scenario": "structuring",
+       "run": 1
+      },
+      {
+       "scenario": "contradiction",
        "run": 2
       }
      ]
@@ -430,6 +657,37 @@
       }
      ]
     },
+    "agy:gemini-4-neon-medium": {
+     "pass": 9,
+     "total": 9,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 4,
+     "total": 9,
+     "fails": [
+      {
+       "scenario": "structuring",
+       "run": 0
+      },
+      {
+       "scenario": "structuring",
+       "run": 0
+      },
+      {
+       "scenario": "structuring",
+       "run": 0
+      },
+      {
+       "scenario": "structuring",
+       "run": 1
+      },
+      {
+       "scenario": "structuring",
+       "run": 1
+      }
+     ]
+    },
     "codex:gpt-6-astra": {
      "pass": 9,
      "total": 9,
@@ -494,6 +752,25 @@
      "total": 3,
      "fails": []
     },
+    "agy:gemini-4-neon-medium": {
+     "pass": 3,
+     "total": 3,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 1,
+     "total": 3,
+     "fails": [
+      {
+       "scenario": "structuring",
+       "run": 0
+      },
+      {
+       "scenario": "structuring",
+       "run": 1
+      }
+     ]
+    },
     "codex:gpt-6-astra": {
      "pass": 3,
      "total": 3,
@@ -530,6 +807,25 @@
      "fails": []
     },
     "claude:haiku": {
+     "pass": 1,
+     "total": 3,
+     "fails": [
+      {
+       "scenario": "banker-note",
+       "run": 0
+      },
+      {
+       "scenario": "banker-note",
+       "run": 1
+      }
+     ]
+    },
+    "agy:gemini-4-neon-medium": {
+     "pass": 3,
+     "total": 3,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
      "pass": 1,
      "total": 3,
      "fails": [
@@ -613,6 +909,21 @@
       }
      ]
     },
+    "agy:gemini-4-neon-medium": {
+     "pass": 21,
+     "total": 21,
+     "fails": []
+    },
+    "agy:gemini-3.8-flash-medium": {
+     "pass": 20,
+     "total": 21,
+     "fails": [
+      {
+       "scenario": "banker-note",
+       "run": 1
+      }
+     ]
+    },
     "codex:gpt-6-astra": {
      "pass": 21,
      "total": 21,
@@ -643,5 +954,5 @@
    }
   }
  ],
- "generated": "2026-11-29T00:39:56.976Z"
+ "generated": "2026-11-30T00:02:04.937Z"
 }

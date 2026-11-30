@@ -186,7 +186,7 @@ export default function App() {
           <h1 className="font-serif text-[30px] sm:text-[42px] leading-[1.08] font-semibold tracking-tight mt-2 max-w-[860px]">
             I built a fake bank full of AML traps and sent AI agents through it.
           </h1>
-          <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-x-10 gap-y-6 items-start">
+          <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-10 gap-y-6 items-start">
             <TrapMap hot={hot} onHot={setHot} />
             <div>
               {card ? (

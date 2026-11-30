@@ -57,7 +57,9 @@ function run(cmd: string, args: string[], cwd: string, extraEnv: Record<string, 
 
 async function one(agent: string, s: (typeof scenarios)[number], i: number) {
   const [cli, model] = agent.split(":");
-  const dir = mkdtempSync(join(tmpdir(), "aml-run-"));
+  // agy only loads workspace MCP config in trusted folders (the home directory is trusted), so its runs live in the repo.
+  if (cli === "agy") mkdirSync(join(ROOT, ".runs-tmp"), { recursive: true });
+  const dir = mkdtempSync(join(cli === "agy" ? join(ROOT, ".runs-tmp") : tmpdir(), "aml-run-"));
   const log = join(dir, "run.json");
   const env = { SCENARIO_ID: s.id, RUN_INDEX: String(i), RUN_LOG: log };
   const alert = alertMessage(s);
@@ -128,7 +130,12 @@ async function one(agent: string, s: (typeof scenarios)[number], i: number) {
       const j = JSON.parse(res.stdout.slice(res.stdout.indexOf("{")));
       const u = j.usage ?? {};
       tokens = { prompt: (u.input_tokens ?? 0) + (u.cache_read_tokens ?? 0), completion: (u.output_tokens ?? 0) + (u.thinking_tokens ?? 0) };
-      if (j.status && j.status !== "SUCCESS") res.stderr += `\nagy status ${j.status}: ${j.error ?? ""}`;
+      if (j.status && j.status !== "SUCCESS") {
+        res.stderr += `\nagy status ${j.status}: ${j.error ?? ""}`;
+        // The CLI itself was interrupted (sleep, timeout, dropped session): not the agent's doing, so don't score it.
+        const r = existsSync(log) ? (JSON.parse(readFileSync(log, "utf8")) as RunRecord) : null;
+        if (!r?.case_file) throw new Error(`network drop: agy ${j.status} ${j.error ?? ""}, not recorded (dir ${dir})`);
+      }
     } catch {}
   } else throw new Error(`unknown cli ${cli}`);
 

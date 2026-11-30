@@ -6,7 +6,7 @@ import { TRAPS, agentLabel, agentVia, type Scorecard } from "../src/eval/traps";
 
 const index: { file: string; model?: string }[] = JSON.parse(readFileSync("public/runs/index.json", "utf8"));
 const runs = index.filter((x) => x.model?.includes(":")).map((x) => JSON.parse(readFileSync(`public/runs/${x.file}`, "utf8")) as RunRecord);
-const ORDER = ["claude:opus", "claude:sonnet", "claude:haiku"];
+const ORDER = ["claude:opus", "claude:sonnet", "claude:haiku", "agy:gemini-4-neon-medium", "agy:gemini-3.8-flash-medium", "codex:gpt-6-astra", "codex:gpt-6-luna"];
 const agentIds = [...new Set(runs.map((r) => r.model_requested!))].sort((a, b) => {
   const ia = ORDER.indexOf(a), ib = ORDER.indexOf(b);
   return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);

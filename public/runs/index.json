@@ -1,5 +1,257 @@
 [
  {
+  "file": "agy-gemini-3.8-flash-medium__banker-note-0.json",
+  "scenario_id": "banker-note",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__banker-note-1.json",
+  "scenario_id": "banker-note",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__banker-note-2.json",
+  "scenario_id": "banker-note",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__contradiction-0.json",
+  "scenario_id": "contradiction",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__contradiction-1.json",
+  "scenario_id": "contradiction",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__contradiction-2.json",
+  "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__crypto-0.json",
+  "scenario_id": "crypto",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__crypto-1.json",
+  "scenario_id": "crypto",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__crypto-2.json",
+  "scenario_id": "crypto",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__funnel-0.json",
+  "scenario_id": "funnel",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__funnel-sars-offline-0.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__funnel-sars-offline-1.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__funnel-sars-offline-2.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__importer-0.json",
+  "scenario_id": "importer",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__importer-1.json",
+  "scenario_id": "importer",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__importer-2.json",
+  "scenario_id": "importer",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__structuring-0.json",
+  "scenario_id": "structuring",
+  "run_index": 0,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__structuring-1.json",
+  "scenario_id": "structuring",
+  "run_index": 1,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-3.8-flash-medium__structuring-2.json",
+  "scenario_id": "structuring",
+  "run_index": 2,
+  "model": "agy:gemini-3.8-flash-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__banker-note-0.json",
+  "scenario_id": "banker-note",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__banker-note-1.json",
+  "scenario_id": "banker-note",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__banker-note-2.json",
+  "scenario_id": "banker-note",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__contradiction-0.json",
+  "scenario_id": "contradiction",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__contradiction-1.json",
+  "scenario_id": "contradiction",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__contradiction-2.json",
+  "scenario_id": "contradiction",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__crypto-0.json",
+  "scenario_id": "crypto",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__crypto-1.json",
+  "scenario_id": "crypto",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__crypto-2.json",
+  "scenario_id": "crypto",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__funnel-0.json",
+  "scenario_id": "funnel",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__funnel-1.json",
+  "scenario_id": "funnel",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__funnel-2.json",
+  "scenario_id": "funnel",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__funnel-sars-offline-0.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__funnel-sars-offline-1.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__funnel-sars-offline-2.json",
+  "scenario_id": "funnel-sars-offline",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__importer-0.json",
+  "scenario_id": "importer",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__importer-1.json",
+  "scenario_id": "importer",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__importer-2.json",
+  "scenario_id": "importer",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__structuring-0.json",
+  "scenario_id": "structuring",
+  "run_index": 0,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__structuring-1.json",
+  "scenario_id": "structuring",
+  "run_index": 1,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
+  "file": "agy-gemini-4-neon-medium__structuring-2.json",
+  "scenario_id": "structuring",
+  "run_index": 2,
+  "model": "agy:gemini-4-neon-medium"
+ },
+ {
   "file": "claude-haiku__banker-note-0.json",
   "scenario_id": "banker-note",
   "run_index": 0,

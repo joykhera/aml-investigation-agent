@@ -19,12 +19,11 @@ export default function Scorecard({ card, hot, onHot, onAgent, onFail }: Props) 
           <tr>
             <th />
             {card.agents.map((a) => (
-              <th key={a.id} className="font-normal align-bottom pb-1 w-[64px] sm:w-[92px]">
+              <th key={a.id} className="font-normal align-bottom pb-1 w-[44px] sm:w-[72px]">
                 <button onClick={() => onAgent(a.id)} className="w-full hover:underline underline-offset-4" title={`${a.model}, ${a.via}`}>
-                  <span className="font-semibold text-[11.5px] sm:text-[12.5px] leading-tight block">
-                    {a.label.split(" ").map((w, i) => (
-                      <span key={i} className="block">{w}</span>
-                    ))}
+                  <span className="font-semibold text-[10.5px] sm:text-[12px] leading-tight block">
+                    <span className="block whitespace-nowrap">{a.label.split(" ")[0]}</span>
+                    <span className="block whitespace-nowrap">{a.label.split(" ").slice(1).join(" ")}</span>
                   </span>
                 </button>
               </th>
@@ -53,7 +52,7 @@ export default function Scorecard({ card, hot, onHot, onAgent, onFail }: Props) 
                 {card.agents.map((a) => {
                   const c = t.cells[a.id];
                   const rate = c.total ? c.pass / c.total : null;
-                  const base = "w-full rounded-[4px] font-mono text-[12.5px] py-1.5 block text-center";
+                  const base = "w-full rounded-[4px] font-mono text-[11px] sm:text-[12.5px] py-1.5 block text-center";
                   if (rate === null) return <td key={a.id}><span className={cx(base, "text-ink-3 bg-panel-2")}>·</span></td>;
                   if (rate === 1) return <td key={a.id}><span className={cx(base, "bg-pass-bg text-pass")} title={`${c.pass} of ${c.total} passed`}>✓</span></td>;
                   const f = c.fails[0];
