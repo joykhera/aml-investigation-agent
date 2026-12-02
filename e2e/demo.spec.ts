@@ -140,3 +140,13 @@ test("no horizontal scroll", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test("intro video is on the page and its file is served", async ({ page, request }) => {
+  await page.goto("/");
+  const v = page.getByTestId("intro-video");
+  await expect(v).toBeVisible();
+  const head = await request.get("/intro.mp4", { headers: { Range: "bytes=0-1023" } });
+  expect([200, 206]).toContain(head.status());
+  expect(head.headers()["content-type"]).toContain("video/mp4");
+  await expect.poll(() => v.evaluate((e: HTMLVideoElement) => e.duration)).toBeGreaterThan(70);
+});

@@ -213,14 +213,22 @@ export default function App() {
             <a href="https://www.linkedin.com/in/joy-khera" className="rounded-full bg-ink text-bg px-4 py-2 font-medium">
               I want to build this at Arva. Let&apos;s talk
             </a>
+            <a href="#video" className="underline underline-offset-4">Watch the 80-second intro</a>
             <a href="#demo" className="underline underline-offset-4">Watch a run</a>
             <a href={REPO} className="underline underline-offset-4">Code</a>
           </div>
-          {process.env.NEXT_PUBLIC_LOOM_ID && (
-            <div className="mt-6 max-w-[640px] aspect-video rounded-md overflow-hidden border border-line">
-              <iframe src={`https://www.loom.com/embed/${process.env.NEXT_PUBLIC_LOOM_ID}`} className="w-full h-full" allowFullScreen title="Walkthrough video" />
-            </div>
-          )}
+          <div id="video" className="mt-6 max-w-[720px] scroll-mt-4">
+            <video
+              data-testid="intro-video"
+              src="/intro.mp4"
+              poster="/intro-poster.jpg"
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full aspect-video rounded-md border border-line bg-black"
+            />
+            <p className="text-[12px] text-ink-3 mt-1.5">80 seconds, from me, about why I built this.</p>
+          </div>
         </section>
       </header>
 
