@@ -217,7 +217,7 @@ export default function App() {
             <a href="#demo" className="underline underline-offset-4">Watch a run</a>
             <a href={REPO} className="underline underline-offset-4">Code</a>
           </div>
-          <div id="video" className="mt-6 max-w-[720px] scroll-mt-4">
+          <div id="video" className="mt-8 mx-auto max-w-[720px] scroll-mt-4">
             <video
               data-testid="intro-video"
               src="/intro.mp4"
@@ -227,7 +227,7 @@ export default function App() {
               preload="metadata"
               className="w-full aspect-video rounded-md border border-line bg-black"
             />
-            <p className="text-[12px] text-ink-3 mt-1.5">80 seconds, from me, about why I built this.</p>
+            <p className="text-[12px] text-ink-3 mt-1.5 text-center">80 seconds, from me, about why I built this.</p>
           </div>
         </section>
       </header>
