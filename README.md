@@ -5,7 +5,7 @@ where every claim can be checked. Code, not the model, verifies each claim again
 
 **Live demo:** see the link in the repo description. The page replays real recorded agent runs. The verifier and evaluation run in your browser.
 
-Built by [Joy Khera](https://www.linkedin.com/in/joy-khera) for Arva AI. Not affiliated with or endorsed by Arva. All data is synthetic.
+Built by [Joy Khera](https://www.linkedin.com/in/joy-khera). All data is synthetic.
 
 ## Why this exists
 

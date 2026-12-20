@@ -12,8 +12,9 @@ import CaseFileView from "./CaseFileView";
 import ClaimDrawer from "./ClaimDrawer";
 import Checks from "./Checks";
 import ManualVsAgent from "./ManualVsAgent";
-import { FirstMonth, Receipts } from "./Story";
+import { Receipts } from "./Story";
 import TrapMap from "./TrapMap";
+import { TourButton, TourOffer } from "./Tour";
 import Scorecard, { headline } from "./Scorecard";
 import { agentLabel, type Scorecard as Card } from "@/eval/traps";
 
@@ -174,8 +175,10 @@ export default function App() {
     <div className="min-h-screen">
       <header className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-4">
         <div className="flex items-center gap-3 text-[12.5px] text-ink-3">
-          <span className="font-mono">AML investigation agent, built for Arva AI</span>
-          <button onClick={toggle} className="ml-auto rounded-full border border-line px-3 py-1 hover:bg-panel-2" aria-label="Toggle dark mode">
+          <span className="font-mono">AML investigation agent</span>
+          <span className="ml-auto" />
+          <TourButton />
+          <button onClick={toggle} className="rounded-full border border-line px-3 py-1 hover:bg-panel-2" aria-label="Toggle dark mode">
             {theme === "dark" ? "Light" : "Dark"}
           </button>
         </div>
@@ -183,7 +186,7 @@ export default function App() {
           <p className="text-[13.5px] text-ink-2">
             <span className="font-semibold text-ink">Joy Khera</span> · AML case management support at Deloitte · co-founder, FundFlow
           </p>
-          <h1 className="font-serif text-[30px] sm:text-[42px] leading-[1.08] font-semibold tracking-tight mt-2 max-w-[860px]">
+          <h1 data-tour="what" className="font-serif text-[30px] sm:text-[42px] leading-[1.08] font-semibold tracking-tight mt-2 max-w-[860px]">
             I built a fake bank full of AML traps and sent AI agents through it.
           </h1>
           <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-x-10 gap-y-6 items-start">
@@ -209,11 +212,11 @@ export default function App() {
               )}
             </div>
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
+          <div data-tour="cta" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
             <a href="https://www.linkedin.com/in/joy-khera" className="rounded-full bg-ink text-bg px-4 py-2 font-medium">
-              I want to build this at Arva. Let&apos;s talk
+              Let&apos;s talk
             </a>
-            <a href="#video" className="underline underline-offset-4">Watch the 80-second intro</a>
+            <a href="#video" className="underline underline-offset-4">Watch the intro</a>
             <a href="#demo" className="underline underline-offset-4">Watch a run</a>
             <a href={REPO} className="underline underline-offset-4">Code</a>
           </div>
@@ -227,7 +230,7 @@ export default function App() {
               preload="metadata"
               className="w-full aspect-video rounded-md border border-line bg-black"
             />
-            <p className="text-[12px] text-ink-3 mt-1.5 text-center">80 seconds, from me, about why I built this.</p>
+            <p className="text-[12px] text-ink-3 mt-1.5 text-center">Under 80 seconds, from me, about why I built this.</p>
           </div>
         </section>
       </header>
@@ -273,7 +276,7 @@ export default function App() {
           {scenario.alert.alert_id} · {scenario.alert.rule} · {scenario.alert.account_number} “{scenario.alert.account_holder_name}”
         </p>
 
-        <div className="mt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-4">
+        <div data-tour="run" className="mt-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-4">
           {/* Left: the investigation */}
           <section className="rounded-xl border border-line bg-panel p-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -404,16 +407,16 @@ export default function App() {
         </div>
 
         <Receipts runs={card?.agents.reduce((n, a) => n + a.runs, 0) ?? index.length} />
-        <FirstMonth />
       </main>
 
       <footer className="border-t border-line mt-16">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-6 text-[13px] text-ink-2 flex flex-wrap gap-x-6 gap-y-2">
-          <span>Built by <span className="font-semibold text-ink">Joy Khera</span> for Arva AI. Not affiliated with or endorsed by Arva.</span>
+          <span>Built by <span className="font-semibold text-ink">Joy Khera</span>. All data is synthetic.</span>
           <a className="underline underline-offset-4" href="https://www.linkedin.com/in/joy-khera">LinkedIn</a>
           <a className="underline underline-offset-4" href={REPO}>GitHub</a>
         </div>
       </footer>
+      <TourOffer />
 
       {claim && run?.case_file && (
         <ClaimDrawer cf={run.case_file} id={claim} checks={checks} seen={run.seen} onClaim={setClaim} onClose={() => setClaim(null)} />

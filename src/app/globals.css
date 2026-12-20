@@ -132,3 +132,46 @@ mark {
 @media (prefers-reduced-motion: reduce) {
   .pulse-ring, .step-in { animation: none; }
 }
+
+/* Guided tour (driver.js), themed with the page's own colours. */
+.driver-popover.tour-pop {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  max-width: min(340px, calc(100vw - 24px));
+  font-family: inherit;
+}
+.driver-popover.tour-pop .driver-popover-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.driver-popover.tour-pop .driver-popover-description {
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.driver-popover.tour-pop .driver-popover-progress-text {
+  color: var(--ink-3);
+}
+.driver-popover.tour-pop .driver-popover-footer button {
+  background: var(--panel-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 12px;
+  text-shadow: none;
+  font-size: 13px;
+}
+.driver-popover.tour-pop .driver-popover-footer .driver-popover-next-btn {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.driver-popover.tour-pop .driver-popover-close-btn {
+  color: var(--ink-3);
+}
+.driver-popover.tour-pop .driver-popover-arrow-side-left { border-left-color: var(--panel); }
+.driver-popover.tour-pop .driver-popover-arrow-side-right { border-right-color: var(--panel); }
+.driver-popover.tour-pop .driver-popover-arrow-side-top { border-top-color: var(--panel); }
+.driver-popover.tour-pop .driver-popover-arrow-side-bottom { border-bottom-color: var(--panel); }

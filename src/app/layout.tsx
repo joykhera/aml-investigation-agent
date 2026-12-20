@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { Caveat, IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-sans" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
-const hand = Caveat({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-hand" });
-const serif = Newsreader({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-serif-display" });
+const sans = localFont({ src: [{ path: "./fonts/plex-sans-400.woff2", weight: "400 600" }], variable: "--font-plex-sans" });
+const mono = localFont({ src: [{ path: "./fonts/plex-mono-400.woff2", weight: "400" }, { path: "./fonts/plex-mono-500.woff2", weight: "500" }], variable: "--font-plex-mono" });
+const hand = localFont({ src: [{ path: "./fonts/caveat-400.woff2", weight: "400 700" }], variable: "--font-hand" });
+const serif = localFont({ src: [{ path: "./fonts/newsreader-500.woff2", weight: "500 600" }], variable: "--font-serif-display" });
 
 export const metadata: Metadata = {
   title: "AML Investigation Agent",
-  description: "An AI agent that turns a fragmented bank investigation into a case file you can verify. Built by Joy Khera for Arva AI.",
+  description: "An AI agent that turns a fragmented bank investigation into a case file you can verify. Built by Joy Khera.",
 };
 
 // Applies a saved theme before paint, so there is no flash.

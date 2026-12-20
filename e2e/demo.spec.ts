@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 const SCENARIOS = ["funnel", "importer", "contradiction", "funnel-sars-offline", "structuring", "banker-note", "crypto"];
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
+  // The first-visit tour card covers the page; only the tour test should see it.
+  if (!info.title.startsWith("tour")) await page.addInitScript(() => localStorage.setItem("tour-seen", "1"));
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -141,6 +143,12 @@ test("no horizontal scroll", async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
+test("page names no target company", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("headline")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/arva/i);
+});
+
 test("intro video is on the page and its file is served", async ({ page, request }) => {
   await page.goto("/");
   const v = page.getByTestId("intro-video");
@@ -149,4 +157,24 @@ test("intro video is on the page and its file is served", async ({ page, request
   expect([200, 206]).toContain(head.status());
   expect(head.headers()["content-type"]).toContain("video/mp4");
   await expect.poll(() => v.evaluate((e: HTMLVideoElement) => e.duration)).toBeGreaterThan(70);
+});
+
+test("tour: offered once, walks all steps, then stays dismissed", async ({ page }) => {
+  await page.goto("/");
+  const offer = page.getByTestId("tour-offer");
+  await expect(offer).toBeVisible();
+  await offer.getByRole("button", { name: "Take the tour" }).click();
+  const pop = page.locator(".driver-popover");
+  await expect(pop).toContainText("What this is");
+  for (const title of ["The traps", "The scorecard", "The short version", "Watch a run", "That's it"]) {
+    await pop.getByRole("button", { name: "Next" }).click();
+    await expect(pop.locator(".driver-popover-title")).toHaveText(title);
+  }
+  await pop.getByRole("button", { name: "Done" }).click();
+  await expect(pop).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId("hero")).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  await page.getByTestId("tour-button").click();
+  await expect(pop).toContainText("What this is");
 });

@@ -1,4 +1,4 @@
-// The human parts of the page, kept short: how I built it so the results can be trusted, and where I'd start at Arva.
+// The human parts of the page, kept short: how I built it so the results can be trusted.
 const REPO = "https://github.com/joykhera/aml-investigation-agent";
 
 const receipts = (runs: number): { big: string; line: string; sub: string; href?: string }[] => [
@@ -29,27 +29,6 @@ export function Receipts({ runs }: { runs: number }) {
         })}
       </div>
       <p className="text-[12.5px] text-ink-3 mt-3">All data is invented. The agent recommends; a human decides.</p>
-    </section>
-  );
-}
-
-const STEPS = ["Time a real case, step by step", "Turn closed cases into an eval set", "Make every claim traceable"];
-
-export function FirstMonth() {
-  return (
-    <section className="mt-14" data-testid="first-month">
-      <h2 className="font-serif text-[24px] font-semibold">My first month at Arva</h2>
-      <ol className="mt-4 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-0">
-        {STEPS.map((s, i) => (
-          <li key={s} className="flex sm:items-center">
-            <span className="rounded-full border border-ink px-4 py-2 text-[14px] font-medium">
-              <span className="mr-2 text-accent" style={{ fontFamily: "var(--font-hand)", fontWeight: 700, fontSize: 19 }}>{i + 1}</span>
-              {s}
-            </span>
-            {i < STEPS.length - 1 && <span className="hidden sm:inline text-ink-3 text-[22px] px-3" aria-hidden>→</span>}
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }
